@@ -7,7 +7,6 @@
     <meta name="color-scheme" content="dark">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="google" content="notranslate">
-    <!-- لایه ۱: سیاست امنیتی محتوا (CSP) - فقط همین دامنه‌ها مجاز هستند -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://size-hamkelas.onrender.com; frame-src https://size-hamkelas.onrender.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
     <title>همکلاسی ها</title>
     <style>
@@ -17,6 +16,7 @@
             --ink: #e8f0eb;
             --muted: rgba(232, 240, 235, 0.62);
             --ac: #d4af37;
+            --link: #4ea3ff;
         }
 
         * { box-sizing: border-box; }
@@ -36,7 +36,6 @@
             background-image: radial-gradient(60% 50% at 50% 42%, #1a2c24 0%, var(--bg) 72%);
         }
 
-        /* ───── کارت لودینگ ───── */
         #loader {
             position: relative;
             z-index: 10;
@@ -65,7 +64,6 @@
             to   { opacity: 1; transform: none; }
         }
 
-        /* ───── انیمیشن سه نقطه ───── */
         .dots {
             display: flex;
             direction: ltr;
@@ -92,7 +90,6 @@
             35%           { transform: translateY(-8px) scale(1.05); opacity: 1; }
         }
 
-        /* ───── اسپینر دو حلقه‌ای ───── */
         .spinner-box {
             position: relative;
             width: 72px;
@@ -145,7 +142,6 @@
             color: var(--ink);
         }
 
-        /* ───── وضعیت و نوار پیشرفت ───── */
         .meta {
             display: flex;
             justify-content: space-between;
@@ -209,14 +205,12 @@
         }
         #retryBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-        /* حالت خطا: انیمیشن‌ها متوقف می‌شوند */
         #loader.is-error .ring,
         #loader.is-error .core,
         #loader.is-error .dots i,
         #loader.is-error .progress-fill::after { animation-play-state: paused; }
         #loader.is-error #status { color: #f0a89f; }
 
-        /* ───── فریم بازی ───── */
         #gameFrame {
             position: fixed;
             inset: 0;
@@ -230,7 +224,6 @@
         }
         #gameFrame.visible { opacity: 1; pointer-events: auto; }
 
-        /* ───── پوشش سیاه ضد اسکرین‌شات ───── */
         #blackout {
             position: fixed;
             inset: 0;
@@ -240,7 +233,6 @@
         }
         #blackout.active { display: block; }
 
-        /* ───── صفحه دسترسی غیرمجاز ───── */
         #blocked {
             position: fixed;
             inset: 0;
@@ -257,7 +249,150 @@
         }
         #blocked span { font-size: 1rem; font-weight: 400; opacity: 0.7; }
 
-        /* لایه ۶: چاپ و ذخیره PDF چیزی نشان نمی‌دهد */
+        /* ───── صفحه قوانین ───── */
+        #rules {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            background-image: radial-gradient(60% 50% at 50% 0%, #1a2c24 0%, var(--bg) 72%);
+            padding: 0;
+        }
+        #rules.hidden { display: none; }
+
+        .rules-head {
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+        }
+        .rules-head h2 { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--ink); }
+        .rules-close {
+            font: inherit; font-weight: 700; color: var(--ink);
+            background: rgba(255,255,255,0.08); border: 0; border-radius: 10px;
+            padding: 6px 14px; cursor: pointer;
+        }
+
+        .rules-body {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 14px 16px 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .rule {
+            background: var(--panel);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 14px;
+            padding: 14px 14px;
+            margin-bottom: 12px;
+            color: var(--ink);
+        }
+        .rule-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .rule-title {
+            font-weight: 900;
+            font-size: 0.98rem;
+            margin: 0 0 6px 0;
+            line-height: 1.6;
+        }
+        .rule-desc {
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 400;
+            line-height: 1.9;
+            color: var(--muted);
+        }
+        .rule.req { border-right: 3px solid var(--ac); }
+        .rule.opt { border-right: 3px solid #6c7f76; }
+        .rule-badge {
+            font-size: 0.72rem; font-weight: 700; flex-shrink: 0;
+            padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+        }
+        .rule.req .rule-badge { background: rgba(212,175,55,0.15); color: var(--ac); }
+        .rule.opt .rule-badge { background: rgba(108,127,118,0.2); color: #b9c7c1; }
+
+        .rule-check {
+            display: flex; align-items: center; gap: 10px;
+            margin-top: 12px; padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            cursor: pointer; font-size: 0.85rem; color: var(--ink);
+        }
+        .rule-check input {
+            appearance: none; -webkit-appearance: none;
+            width: 22px; height: 22px; border-radius: 6px;
+            border: 2px solid rgba(255,255,255,0.25);
+            background: transparent; cursor: pointer; flex-shrink: 0;
+            display: inline-grid; place-content: center;
+        }
+        .rule-check input:checked {
+            background: var(--ac); border-color: var(--ac);
+        }
+        .rule-check input:checked::after {
+            content: '✓'; color: #1b1606; font-weight: 900; font-size: 14px;
+        }
+        .rule.opt .rule-check input { border-color: #6c7f76; }
+
+        .rules-foot {
+            flex-shrink: 0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+            border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex; flex-direction: column; gap: 8px;
+            background: var(--bg);
+        }
+        .rules-progress-text {
+            font-size: 0.8rem; color: var(--muted); text-align: center;
+        }
+        .rules-accept {
+            font: inherit; font-weight: 900; font-size: 1rem;
+            color: #1b1606; background: var(--ac); border: 0;
+            border-radius: 14px; padding: 14px; cursor: pointer;
+            transition: opacity 0.2s, filter 0.2s;
+        }
+        .rules-accept:disabled {
+            opacity: 0.35; cursor: not-allowed; filter: grayscale(0.4);
+        }
+
+        /* ───── لینک قوانین در کارت لودینگ ───── */
+        #rulesGate {
+            width: 100%;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+        }
+        #agreeRow {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.88rem; color: var(--ink); cursor: pointer;
+            user-select: none;
+        }
+        #agreeRow input {
+            appearance: none; -webkit-appearance: none;
+            width: 22px; height: 22px; border-radius: 6px;
+            border: 2px solid rgba(255,255,255,0.25);
+            background: transparent; cursor: pointer; flex-shrink: 0;
+            display: inline-grid; place-content: center;
+        }
+        #agreeRow input:checked { background: var(--ac); border-color: var(--ac); }
+        #agreeRow input:checked::after {
+            content: '✓'; color: #1b1606; font-weight: 900; font-size: 14px;
+        }
+        #rulesLink {
+            font: inherit; font-weight: 700; font-size: 0.88rem;
+            color: var(--link); background: none; border: 0;
+            cursor: pointer; text-decoration: underline;
+            padding: 4px;
+        }
+        #rulesLink:hover { opacity: 0.85; }
+
         @media print { html, body { display: none !important; } }
 
         @media (prefers-reduced-motion: reduce) {
@@ -295,6 +430,14 @@
         </div>
 
         <button id="retryBtn" type="button" hidden>تلاش دوباره</button>
+
+        <div id="rulesGate" hidden>
+            <label id="agreeRow">
+                <input type="checkbox" id="agreeMain">
+                <span>با قوانین بازی موافق هستم</span>
+            </label>
+            <button type="button" id="rulesLink">قوانین بازی</button>
+        </div>
     </main>
 
     <div id="blocked" role="alert" hidden>
@@ -302,13 +445,136 @@
         <span>دسترسی غیرمجاز</span>
     </div>
 
+    <section id="rules" class="hidden" aria-label="قوانین بازی">
+        <div class="rules-head">
+            <h2>قوانین بازی</h2>
+            <button type="button" class="rules-close" id="rulesClose">بستن</button>
+        </div>
+        <div class="rules-body">
+            <div class="rule req" data-rule="1">
+                <div class="rule-top">
+                    <div>
+                        <p class="rule-title">۱. کپی‌برداری و بازنشر محتوا</p>
+                        <p class="rule-desc">تمام متن‌ها، تصاویر، شخصیت‌ها، کدها و طراحی‌های این بازی متعلق به سازنده آن است. هرگونه کپی‌برداری، بازنشر، تغییر یا استفاده تجاری از محتوای بازی بدون اجازه کتبی سازنده ممنوع است. اگر بخشی از بازی را دوست دارید، به جای کپی، لینک آن را به اشتراک بگذارید تا همه بتوانند از نسخه اصلی استفاده کنند.</p>
+                    </div>
+                    <span class="rule-badge">لازم</span>
+                </div>
+                <label class="rule-check">
+                    <input type="checkbox" data-req="1">
+                    <span>این قانون را می‌پذیرم</span>
+                </label>
+            </div>
+
+            <div class="rule req" data-rule="2">
+                <div class="rule-top">
+                    <div>
+                        <p class="rule-title">۲. طنز، شوخی و جنبه سرگرمی</p>
+                        <p class="rule-desc">این بازی به صورت شوخی، طنز و گاهی مسخره‌آمیز طراحی شده و هدف آن فقط سرگرمی است. ممکن است برخی موقعیت‌ها، شخصیت‌ها یا دیالوگ‌ها تخریب‌آمیز یا کنایه‌آمیز به نظر برسند؛ اما هیچ‌کدام جنبه توهین واقعی، تبعیض یا آزار ندارند. اگر این سبک شوخی را نمی‌پسندید، لطفاً بازی را ادامه ندهید تا تجربه ناخوشایندی برای شما ایجاد نشود.</p>
+                    </div>
+                    <span class="rule-badge">لازم</span>
+                </div>
+                <label class="rule-check">
+                    <input type="checkbox" data-req="2">
+                    <span>این قانون را می‌پذیرم</span>
+                </label>
+            </div>
+
+            <div class="rule req" data-rule="3">
+                <div class="rule-top">
+                    <div>
+                        <p class="rule-title">۳. الگوبرداری از دانش‌آموزان و کلاس‌ها</p>
+                        <p class="rule-desc">برخی شخصیت‌ها، رویدادها و فضاهای بازی با الهام از دنیای واقعی دانش‌آموزان و کلاس‌های درس طراحی شده‌اند. این الگوبرداری صرفاً برای جذابیت بیشتر و آشنایی بازیکن با محیط است و هیچ‌گونه ادعای واقعی نسبت به افراد خاص، مدارس یا کلاس‌های مشخصی وجود ندارد. اگر نسبت به شباهت‌ها حساس هستید، لطفاً بازی را ادامه دهید فقط در صورتی که این جنبه را می‌پذیرید.</p>
+                    </div>
+                    <span class="rule-badge">لازم</span>
+                </div>
+                <label class="rule-check">
+                    <input type="checkbox" data-req="3">
+                    <span>این قانون را می‌پذیرم</span>
+                </label>
+            </div>
+
+            <div class="rule req" data-rule="4">
+                <div class="rule-top">
+                    <div>
+                        <p class="rule-title">۴. حفاظت از بازیکن در برابر تهدیدها</p>
+                        <p class="rule-desc">سازنده بازی همواره تلاش می‌کند با به‌روزرسانی امنیتی، جلوگیری از دسترسی غیرمجاز، مبهم‌سازی کد و پایش رفتارهای مشکوک، از شما در برابر هکرها، بدافزارها، فیشینگ و سوءاستفاده‌های احتمالی محافظت کند. با این حال، هیچ سیستمی صد درصد امن نیست؛ لطفاً خودتان نیز نکات امنیتی را رعایت کنید و اطلاعات حساس خود را در اختیار دیگران قرار ندهید.</p>
+                    </div>
+                    <span class="rule-badge">لازم</span>
+                </div>
+                <label class="rule-check">
+                    <input type="checkbox" data-req="4">
+                    <span>این قانون را می‌پذیرم</span>
+                </label>
+            </div>
+
+            <div class="rule req" data-rule="5">
+                <div class="rule-top">
+                    <div>
+                        <p class="rule-title">۵. رفتار محترمانه و پرهیز از آزار</p>
+                        <p class="rule-desc">در حین استفاده از بازی از هرگونه توهین، تهدید، آزار، نفرت‌پراکنی، قلدری یا رفتار تخریب‌گرانه نسبت به سایر بازیکنان و سازنده خودداری کنید. بازی محلی برای سرگرمی است، نه بستری برای درگیری. در صورت مشاهده رفتار نامناسب، سازنده حق محدود کردن یا مسدودسازی دسترسی را برای حفظ آرامش سایر بازیکنان برای خود محفوظ می‌دارد.</p>
+                    </div>
+                    <span class="rule-badge">لازم</span>
+                </div>
+                <label class="rule-check">
+                    <input type="checkbox" data-req="5">
+                    <span>این قانون را می‌پذیرم</span>
+                </label>
+            </div>
+
+            <div class="rule req" data-rule="6">
+                <div class="rule-top">
+                    <div>
+                        <p class="rule-title">۶. استفاده منصفانه و بدون تقلب</p>
+                        <p class="rule-desc">استفاده از ربات، اسکریپت خودکار، هک، دستکاری کد، اکسپلویت، تقلب یا هر روشی که تجربه بازی را برای دیگران خراب کند، اکیداً ممنوع است. بازی باید با تلاش و مهارت خود بازیکن انجام شود. در صورت شناسایی تقلب، سازنده می‌تواند دسترسی را محدود یا نتایج را باطل کند.</p>
+                    </div>
+                    <span class="rule-badge">لازم</span>
+                </div>
+                <label class="rule-check">
+                    <input type="checkbox" data-req="6">
+                    <span>این قانون را می‌پذیرم</span>
+                </label>
+            </div>
+
+            <div class="rule req" data-rule="7">
+                <div class="rule-top">
+                    <div>
+                        <p class="rule-title">۷. مسئولیت شخصی و تغییرات بازی</p>
+                        <p class="rule-desc">شما مسئول انتخاب‌ها، تصمیم‌ها و زمان صرف‌شده در بازی هستید. بازی ممکن است در هر زمانی به‌روزرسانی، تغییر، تعلیق یا متوقف شود و سازنده هیچ تعهدی به حفظ دائمی محتوا یا ویژگی‌های فعلی ندارد. با پذیرش این قانون، تأیید می‌کنید که از بازی به صلاحدید خود استفاده می‌کنید و مسئولیت هر پیامد آن بر عهده شماست.</p>
+                    </div>
+                    <span class="rule-badge">لازم</span>
+                </div>
+                <label class="rule-check">
+                    <input type="checkbox" data-req="7">
+                    <span>این قانون را می‌پذیرم</span>
+                </label>
+            </div>
+
+            <div class="rule opt" data-rule="8">
+                <div class="rule-top">
+                    <div>
+                        <p class="rule-title">۸. ذخیره‌سازی اطلاعات پایه بازیکنان</p>
+                        <p class="rule-desc">برای بهبود تجربه بازی و آمار کلی، اطلاعاتی مانند کشور و منطقه (ریجن) تقریبی، نوع و نام دستگاه و زمان ورود به بازی به‌صورت ساده ذخیره می‌شود. این اطلاعات محرمانه تلقی نمی‌شود و صرفاً برای نگهداری آمار استفاده می‌شود. شما می‌توانید بدون پذیرش این قانون نیز بازی را انجام دهید؛ پذیرش آن اختیاری است.</p>
+                    </div>
+                    <span class="rule-badge">اختیاری</span>
+                </div>
+                <label class="rule-check">
+                    <input type="checkbox" data-opt="1">
+                    <span>با ذخیره‌سازی اطلاعات پایه موافقم (اختیاری)</span>
+                </label>
+            </div>
+        </div>
+        <div class="rules-foot">
+            <div class="rules-progress-text" id="rulesProgress">۰ از ۷ قانون لازم پذیرفته شده</div>
+            <button type="button" class="rules-accept" id="rulesAccept" disabled>موافقم و ادامه می‌دهم</button>
+        </div>
+    </section>
+
     <noscript>
         <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#e8f0eb;font-family:Tahoma,sans-serif;font-weight:700;text-align:center;padding:20px;">
             برای اجرای بازی، جاوااسکریپت مرورگر را فعال کنید.
         </div>
     </noscript>
 
-    <!-- لایه ۲: محیط ایزوله (sandbox) - فریم بازی اجازه تغییر مسیر صفحه اصلی را ندارد -->
     <iframe id="gameFrame" src="about:blank" title="همکلاسی ها"
             sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox allow-orientation-lock allow-presentation allow-storage-access-by-user-activation"
             allow="autoplay; fullscreen; microphone; clipboard-write; encrypted-media"></iframe>
@@ -320,12 +586,14 @@
             /* ═══════════════ تنظیمات ═══════════════ */
             const CONFIG = Object.freeze({
                 GAME_URL: 'https://size-hamkelas.onrender.com',
-                WAIT_TIME: 16000,       // حداقل زمان نمایش لودینگ
-                RETRY_WAIT: 3000,       // زمان انتظار بعد از «تلاش دوباره»
-                SETTLE_MS: 2000,        // مهلت آماده شدن بازی بعد از لود فریم
-                SLOW_HINT_MS: 12000,    // نمایش پیام «سرور در حال بیدار شدن است»
-                LOAD_TIMEOUT: 75000,    // بعد از این زمان، خطا و دکمه تلاش دوباره
-                ALLOW_EMBEDDING: false  // اجازه باز شدن این صفحه داخل سایت دیگر
+                WAIT_TIME: 16000,
+                RETRY_WAIT: 3000,
+                SETTLE_MS: 2000,
+                SLOW_HINT_MS: 12000,
+                LOAD_TIMEOUT: 75000,
+                ALLOW_EMBEDDING: false,
+                RULES_KEY: 'hk_rules_accepted_v1',
+                RULES_REQUIRED: 7
             });
             const GAME_ORIGIN = new URL(CONFIG.GAME_URL).origin;
 
@@ -338,6 +606,13 @@
             const retryBtn = $('retryBtn');
             const blackout = $('blackout');
             const blocked = $('blocked');
+            const rulesGate = $('rulesGate');
+            const agreeMain = $('agreeMain');
+            const rulesLink = $('rulesLink');
+            const rulesScreen = $('rules');
+            const rulesClose = $('rulesClose');
+            const rulesAccept = $('rulesAccept');
+            const rulesProgress = $('rulesProgress');
 
             /* ═══════════════ لایه ۳: دروازه محیط ═══════════════ */
             const BOT_RE = /googlebot|bingbot|yandex(?:bot|images)|baiduspider|duckduckbot|slurp|applebot|gptbot|chatgpt|oai-searchbot|claudebot|claude-web|anthropic|perplexity|ccbot|bytespider|amazonbot|facebookexternalhit|twitterbot|linkedinbot|semrush|ahrefs|mj12bot|petalbot|headless|phantomjs|puppeteer|playwright|selenium|lighthouse|\b(?:bot|crawler|spider|scraper)\b|curl\/|wget\/|python|java\//i;
@@ -350,13 +625,35 @@
             if (!ua || BOT_RE.test(ua) || navigator.webdriver === true ||
                 (!CONFIG.ALLOW_EMBEDDING && isEmbedded())) {
                 loader.hidden = true;
-                frame.remove();          // هیچ آدرسی هرگز در فریم بارگذاری نمی‌شود
+                frame.remove();
                 blocked.hidden = false;
                 return;
             }
 
+            /* ═══════════════ بازه بیداری سرور (به وقت ایران) ═══════════════ */
+            function iranNow() {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Tehran',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                }).formatToParts(new Date());
+                let h = 0, m = 0;
+                for (const p of parts) {
+                    if (p.type === 'hour') h = parseInt(p.value, 10) % 24;
+                    else if (p.type === 'minute') m = parseInt(p.value, 10);
+                }
+                return h * 60 + m;
+            }
+
+            function isAwakeWindow() {
+                const t = iranNow();
+                const morning = t >= 9 * 60 && t < 11 * 60;
+                const evening = t >= 18 * 60 && t < 23 * 60;
+                return morning || evening;
+            }
+
             /* ═══════════════ لایه ۴: پوشش سیاه ضد اسکرین‌شات ═══════════════ */
-            // هر «دلیل» جداگانه ثبت می‌شود و فقط وقتی همه برطرف شوند صفحه نمایش داده می‌شود
             const reasons = new Set();
             const renderBlackout = () => blackout.classList.toggle('active', reasons.size > 0);
             const on = r => { if (!reasons.has(r)) { reasons.add(r); renderBlackout(); } };
@@ -377,7 +674,6 @@
                 } catch (e) { /* ignore */ }
             }
 
-            // کلیک داخل بازی (iframe) نباید به‌عنوان «خروج از صفحه» حساب شود
             function syncFocus() {
                 if (document.hidden) return;
                 if (document.activeElement === frame || document.hasFocus()) off('blur');
@@ -400,11 +696,9 @@
             window.addEventListener('beforeprint', () => on('print'));
             window.addEventListener('afterprint', () => off('print'));
 
-            // کلید Windows / Command: برنامه‌های اسکرین‌شات (Win+Shift+S و Cmd+Shift+3/4/5) با آن شروع می‌شوند
             const isMeta = e => e.key === 'Meta' || e.key === 'OS';
             const isPrintScreen = e => e.key === 'PrintScreen' || e.code === 'PrintScreen';
 
-            // از e.code استفاده می‌شود تا با کیبورد فارسی هم کار کند
             function isBlockedCombo(e) {
                 if (e.key === 'F12' || e.code === 'F12') return true;
                 if (!(e.ctrlKey || e.metaKey)) return false;
@@ -424,7 +718,6 @@
                 if (isPrintScreen(e)) { flashCapture(1800); wipeClipboard(); }
             }, true);
 
-            // اگر کلید Meta رها شده ولی keyup به صفحه نرسیده، با حرکت ماوس برطرف می‌شود
             window.addEventListener('pointermove', e => { if (!e.metaKey) off('meta'); }, true);
 
             ['contextmenu', 'dragstart', 'selectstart', 'copy', 'cut', 'gesturestart'].forEach(type => {
@@ -492,18 +785,109 @@
                 }
 
                 rafId = requestAnimationFrame(tick);
-                setTimeout(finish, duration + 300);   // پشتیبان وقتی تب در پس‌زمینه است
+                setTimeout(finish, duration + 300);
             }
+
+            /* ═══════════════ قوانین و ذخیره‌سازی ═══════════════ */
+            function readAccepted() {
+                try {
+                    const raw = localStorage.getItem(CONFIG.RULES_KEY);
+                    if (!raw) return false;
+                    const obj = JSON.parse(raw);
+                    return !!(obj && obj.ok === true && obj.ts);
+                } catch (e) { return false; }
+            }
+
+            function writeAccepted() {
+                try {
+                    localStorage.setItem(CONFIG.RULES_KEY, JSON.stringify({ ok: true, ts: Date.now() }));
+                } catch (e) { /* ignore */ }
+            }
+
+            function collectDeviceInfo() {
+                const info = {
+                    country: '',
+                    region: '',
+                    deviceName: navigator.userAgentData?.platform || navigator.platform || '',
+                    userAgent: navigator.userAgent,
+                    language: navigator.language,
+                    timezone: '',
+                    ts: new Date().toISOString()
+                };
+                try { info.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+                return info;
+            }
+
+            function sendRulesRecord() {
+                const payload = collectDeviceInfo();
+                try {
+                    fetch(CONFIG.GAME_URL + '/rules-ack', {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        cache: 'no-store',
+                        credentials: 'omit',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }).catch(() => {});
+                } catch (e) { /* ignore */ }
+            }
+
+            /* ═══════════════ صفحه قوانین ═══════════════ */
+            const reqChecks = Array.from(rulesScreen.querySelectorAll('input[data-req]'));
+            const optCheck = rulesScreen.querySelector('input[data-opt]');
+
+            function updateRulesState() {
+                const n = reqChecks.filter(c => c.checked).length;
+                rulesProgress.textContent = fmt.format(n) + ' از ' + fmt.format(CONFIG.RULES_REQUIRED) + ' قانون لازم پذیرفته شده';
+                rulesAccept.disabled = n < CONFIG.RULES_REQUIRED;
+            }
+
+            reqChecks.forEach(c => c.addEventListener('change', updateRulesState));
+            updateRulesState();
+
+            rulesLink.addEventListener('click', () => {
+                rulesScreen.classList.remove('hidden');
+            });
+            rulesClose.addEventListener('click', () => {
+                rulesScreen.classList.add('hidden');
+            });
+
+            agreeMain.addEventListener('change', () => {
+                if (agreeMain.checked) {
+                    tryOpenRules();
+                } else {
+                    if (entered || started) {
+                        setStatus('برای ادامه باید با قوانین موافق باشید');
+                    }
+                }
+            });
+
+            function tryOpenRules() {
+                if (!readAccepted()) {
+                    rulesScreen.classList.remove('hidden');
+                } else {
+                    agreeMain.checked = true;
+                }
+            }
+
+            rulesAccept.addEventListener('click', () => {
+                if (rulesAccept.disabled) return;
+                writeAccepted();
+                rulesScreen.classList.add('hidden');
+                agreeMain.checked = true;
+                sendRulesRecord();
+                beginPlayback();
+            });
 
             /* ═══════════════ ورود به بازی ═══════════════ */
             let entered = false;
             let revealed = false;
             let awaitingLoad = false;
+            let started = false;
             let slowTimer = 0;
             let failTimer = 0;
             let settleTimer = 0;
 
-            // بیدار کردن سرور هم‌زمان با لودینگ (نتیجه مهم نیست)
             function warmUp() {
                 try {
                     fetch(CONFIG.GAME_URL, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' })
@@ -537,12 +921,10 @@
                 loader.classList.remove('is-error');
                 retryBtn.hidden = true;
                 setStatus('ورود به بازی…');
-                // اگر بازی پیام «game-ready» بفرستد فوراً نمایش داده می‌شود، وگرنه بعد از SETTLE_MS
                 clearTimeout(settleTimer);
                 settleTimer = setTimeout(reveal, CONFIG.SETTLE_MS);
             });
 
-            // محو شدن همزمان: لودینگ محو و بازی ظاهر می‌شود (بدون صفحه سیاه)
             function reveal() {
                 if (revealed) return;
                 revealed = true;
@@ -567,7 +949,6 @@
                 start(CONFIG.RETRY_WAIT);
             });
 
-            // پیام‌های مجاز از خود بازی (فقط از همان origin و همان فریم)
             window.addEventListener('message', e => {
                 if (e.origin !== GAME_ORIGIN || e.source !== frame.contentWindow) return;
                 const d = e.data;
@@ -579,17 +960,44 @@
                 }
             });
 
-            function start(waitMs) {
+            function sleepOutsideWindow() {
+                entered = false;
+                lastPct = -1;
+                bar.style.width = '0%';
+                setPercent(0);
+                setStatus('بازی در این ساعت در دسترس نیست');
+                retryBtn.hidden = true;
+                loader.classList.remove('is-error');
+                setTimeout(sleepOutsideWindow, 30000);
+            }
+
+            function beginPlayback() {
+                if (started) return;
+                started = true;
+                agreeMain.checked = true;
+                if (!isAwakeWindow()) {
+                    sleepOutsideWindow();
+                    return;
+                }
                 entered = false;
                 lastPct = -1;
                 bar.style.width = '0%';
                 setPercent(0);
                 setStatus(PHASES[0][1]);
+                rulesGate.hidden = true;
                 warmUp();
-                runProgress(waitMs, enterGame);
+                runProgress(CONFIG.WAIT_TIME, enterGame);
             }
 
-            // فونت بدون مسدود کردن نمایش لودینگ بارگذاری می‌شود
+            function start(waitMs) {
+                if (!readAccepted()) {
+                    rulesGate.hidden = false;
+                    return;
+                }
+                agreeMain.checked = true;
+                beginPlayback();
+            }
+
             try {
                 const font = document.createElement('link');
                 font.rel = 'stylesheet';
