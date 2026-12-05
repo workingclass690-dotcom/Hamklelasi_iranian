@@ -7,18 +7,19 @@
     <meta name="color-scheme" content="dark">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="google" content="notranslate">
-    <!-- اگر آدرس دیگری (میرور یا دامنه‌ی شخصی) به GAME_URLS اضافه می‌کنی، آن را به connect-src و frame-src هم اضافه کن.
-         دامنه‌های *.workers.dev و *.pages.dev از قبل مجاز شده‌اند. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://size-hamkelas.onrender.com https://*.workers.dev https://*.pages.dev; frame-src https://size-hamkelas.onrender.com https://*.workers.dev https://*.pages.dev; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
+    <!-- لینک کوتاه B2n.ir به یک آدرس نهایی ریدایرکت می‌شود که از اینجا معلوم نیست؛ برای همین frame-src و connect-src همه‌ی https را مجاز کرده‌ام.
+         بعد از اینکه آدرس نهایی را فهمیدی می‌توانی https: را با همان آدرس عوض کنی تا سخت‌گیرانه‌تر شود. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
     <title>همکلاسی ها</title>
     <style>
         :root {
             --bg: #0f1714;
-            --panel: #17241e;
-            --ink: #e8f0eb;
-            --muted: rgba(232, 240, 235, 0.68);
-            --ac: #d4af37;
+            --chalk: #f1eee2;
+            --chalk-soft: rgba(241, 238, 226, 0.7);
+            --yellow: #f2d46b;
+            --ac: #e6c24f;
             --danger: #f0a89f;
+            --wood: linear-gradient(95deg, #8b6238, #74502d 18%, #946a3e 41%, #6c4a2a 63%, #87603a 82%, #6f4d2c);
         }
 
         * { box-sizing: border-box; }
@@ -35,25 +36,40 @@
         }
         body { background-image: radial-gradient(60% 50% at 50% 42%, #1a2c24 0%, var(--bg) 72%); }
         button { font-family: inherit; }
+        .chalk { filter: url(#chalk); }
 
-        /* پس‌زمینه‌ی شب (فقط وقتی سرور خواب است) */
+        /* ───── پس‌زمینه‌ی شب ───── */
         #nightVeil {
-            position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+            position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; overflow: hidden;
             background: radial-gradient(70% 55% at 50% 38%, #1a2d4c 0%, #0b1322 78%);
             transition: opacity 1.4s ease;
         }
         body.night #nightVeil { opacity: 1; }
+        .sky i {
+            position: absolute; width: 2.6px; height: 2.6px; border-radius: 50%; background: #e6eeff; opacity: 0.2;
+            box-shadow: 0 0 6px rgba(190, 210, 255, 0.8); animation: twinkle 3.6s ease-in-out infinite;
+        }
+        @keyframes twinkle { 0%, 100% { opacity: 0.12; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.35); } }
+        .moon-doodle { position: absolute; top: 5%; right: 8%; width: 54px; opacity: 0.9; animation: moon-bob 9s ease-in-out infinite; }
+        @keyframes moon-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(5px) rotate(2deg); } }
 
-        /* ───── کارت لودینگ ───── */
+        /* ───── تخته‌سیاه (کارت اصلی) ───── */
         #loader {
+            --padx: 28px;
             position: relative; z-index: 10;
             width: min(88vw, 350px);
-            padding: 34px 28px 30px;
+            padding: 30px var(--padx) 0;
             text-align: center;
-            background: var(--panel);
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: var(--chalk);
+            border: 8px solid transparent;
+            border-radius: 15px 20px 14px 18px / 18px 14px 20px 15px;
+            background:
+                radial-gradient(120% 60% at 20% 12%, rgba(255, 255, 255, 0.07), transparent 60%) padding-box,
+                radial-gradient(90% 50% at 85% 85%, rgba(255, 255, 255, 0.05), transparent 60%) padding-box,
+                repeating-linear-gradient(8deg, rgba(255, 255, 255, 0.014) 0 2px, transparent 2px 7px) padding-box,
+                linear-gradient(#233429, #1b2a23) padding-box,
+                var(--wood) border-box;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 0 34px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.4);
             display: flex; flex-direction: column; align-items: center;
             animation: card-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
         }
@@ -62,52 +78,51 @@
             transition: opacity 0.6s ease, transform 0.6s ease;
         }
         @keyframes card-in {
-            from { opacity: 0; transform: translateY(14px) scale(0.97); }
+            from { opacity: 0; transform: translateY(14px) rotate(-0.8deg); }
             to   { opacity: 1; transform: none; }
         }
 
-        .dots { display: flex; direction: ltr; gap: 9px; height: 22px; align-items: center; margin-bottom: 20px; }
-        .dots i {
-            display: block; width: 10px; height: 10px; border-radius: 50%;
-            background: var(--ac); opacity: 0.35;
-            animation: dot-wave 1.3s ease-in-out infinite;
+        /* زنگ مدرسه */
+        .bellbox { width: 74px; height: 74px; margin: 0 0 6px; }
+        .bellbox svg { width: 100%; height: 100%; overflow: visible; display: block; }
+        .bell-swing { transform-box: view-box; transform-origin: 50px 12px; animation: bell-swing 3.1s ease-in-out infinite; }
+        @keyframes bell-swing {
+            0%   { transform: rotate(-17deg); }
+            11%  { transform: rotate(13deg); }
+            23%  { transform: rotate(-9deg); }
+            35%  { transform: rotate(6deg); }
+            47%  { transform: rotate(-3.5deg); }
+            60%  { transform: rotate(1.8deg); }
+            74%  { transform: rotate(-0.6deg); }
+            86%, 100% { transform: rotate(0); }
         }
-        .dots i:nth-child(2) { animation-delay: 0.16s; }
-        .dots i:nth-child(3) { animation-delay: 0.32s; }
-        @keyframes dot-wave {
-            0%, 70%, 100% { transform: translateY(0) scale(0.7); opacity: 0.35; }
-            35%           { transform: translateY(-8px) scale(1.05); opacity: 1; }
+        .bell-clap { transform-box: view-box; transform-origin: 50px 30px; animation: bell-clap 3.1s ease-in-out infinite; }
+        @keyframes bell-clap {
+            0%   { transform: rotate(10deg); }
+            12%  { transform: rotate(-14deg); }
+            24%  { transform: rotate(11deg); }
+            37%  { transform: rotate(-7deg); }
+            50%  { transform: rotate(4deg); }
+            64%  { transform: rotate(-2deg); }
+            80%, 100% { transform: rotate(0); }
         }
+        .ting { stroke: var(--yellow); stroke-width: 2.4; stroke-linecap: round; opacity: 0; animation: ting 3.1s ease-out infinite; }
+        .ting.r { animation-delay: 0.33s; }
+        @keyframes ting { 0%, 10% { opacity: 0; } 14% { opacity: 1; } 30%, 100% { opacity: 0; } }
 
-        .spinner-box { position: relative; width: 72px; height: 72px; margin-bottom: 22px; }
-        .ring { position: absolute; border-radius: 50%; border: 3px solid transparent; }
-        .ring.outer {
-            inset: 0; border-top-color: var(--ac); border-bottom-color: var(--ac);
-            animation: spin 1.5s linear infinite; will-change: transform;
+        h1 {
+            position: relative; font-size: 1.6rem; font-weight: 900; margin: 0 0 18px 0; color: var(--chalk);
+            filter: url(#chalk);
         }
-        .ring.inner {
-            inset: 13px;
-            border-left-color: rgba(212, 175, 55, 0.55); border-right-color: rgba(212, 175, 55, 0.55);
-            animation: spin-rev 1.05s linear infinite; will-change: transform;
+        h1::after {
+            content: ''; position: absolute; left: -4%; right: -4%; bottom: -7px; height: 8px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5 Q9 1 18 4.5 T36 4 T55 5 T74 3.5 T94 5 T119 3' fill='none' stroke='%23f2d46b' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
         }
-        .core {
-            position: absolute; inset: 29px; border-radius: 50%;
-            background: var(--ac); box-shadow: 0 0 16px rgba(212, 175, 55, 0.55);
-            animation: breathe 1.8s ease-in-out infinite;
-        }
-        @keyframes spin     { to { transform: rotate(360deg); } }
-        @keyframes spin-rev { to { transform: rotate(-360deg); } }
-        @keyframes breathe {
-            0%, 100% { transform: scale(0.75); opacity: 0.65; }
-            50%      { transform: scale(1.1);  opacity: 1; }
-        }
-
-        h1 { font-size: 1.6rem; font-weight: 900; margin: 0 0 20px 0; color: var(--ink); }
 
         .meta {
             display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
             width: 100%; min-height: 1.6em; margin-bottom: 10px;
-            font-size: 0.9rem; line-height: 1.7; color: var(--muted);
+            font-size: 0.9rem; line-height: 1.7; color: var(--chalk-soft);
         }
         #status { text-align: start; }
         #status.swap { animation: text-in 0.45s ease; }
@@ -115,37 +130,45 @@
         #percent { font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
         .progress-track {
-            width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08);
-            border-radius: 10px; overflow: hidden; contain: paint;
+            width: 100%; height: 9px; border-radius: 6px 3px 7px 4px;
+            border-bottom: 2px dashed rgba(241, 238, 226, 0.3);
         }
         .progress-fill {
-            position: relative; height: 100%; width: 0%;
-            background: linear-gradient(90deg, #b8922a, var(--ac), #f0d97a);
-            border-radius: 10px; overflow: hidden;
+            height: 100%; width: 0%; border-radius: 5px 3px 6px 4px;
+            background: repeating-linear-gradient(135deg, #f2d46b 0 3px, #d9b84f 3px 5px);
+            filter: url(#chalk);
         }
-        .progress-fill::after {
-            content: ''; position: absolute; inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-            transform: translateX(-100%); animation: sheen 1.7s ease-in-out infinite;
-        }
-        @keyframes sheen { to { transform: translateX(100%); } }
 
         .btn-main {
-            margin-top: 18px; font-weight: 800; font-size: 0.98rem; color: #1b1606;
-            background: var(--ac); border: 0; border-radius: 12px; padding: 12px 26px; cursor: pointer;
-            min-height: 46px;
+            margin-top: 18px; font-weight: 900; font-size: 1rem; color: #2a2108;
+            background: var(--yellow); border: 2px solid #1a1405; padding: 11px 26px; cursor: pointer; min-height: 48px;
+            border-radius: 11px 15px 12px 16px / 15px 11px 16px 12px;
+            box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.55);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
-        .btn-main:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+        .btn-main:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55); }
+        .btn-main:focus-visible { outline: 2px solid var(--chalk); outline-offset: 3px; }
 
-        #loader.is-error .ring, #loader.is-error .core,
-        #loader.is-error .dots i, #loader.is-error .progress-fill::after { animation-play-state: paused; }
+        #loader.is-error .bell-swing, #loader.is-error .bell-clap, #loader.is-error .ting { animation-play-state: paused; }
         #loader.is-error #status { color: var(--danger); }
 
         /* حالت «قبل از ورود قوانین» */
-        #loader.is-gate .spinner-box, #loader.is-gate .meta, #loader.is-gate .progress-track { display: none; }
+        #loader.is-gate .meta, #loader.is-gate .progress-track { display: none; }
         #rulesGate { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-        #gateText { margin: 0; font-size: 0.92rem; line-height: 1.9; color: var(--muted); }
-        #securityNote { margin-top: 12px; font-size: 0.74rem; color: var(--muted); line-height: 1.8; }
+        #gateText { margin: 0; font-size: 0.93rem; line-height: 1.95; color: var(--chalk-soft); }
+        #securityNote { margin-top: 12px; font-size: 0.74rem; color: var(--chalk-soft); line-height: 1.8; }
+
+        /* جای گچ و پاک‌کن */
+        .tray {
+            position: relative; align-self: stretch; height: 15px; margin: 20px calc(var(--padx) * -1) 0;
+            background: linear-gradient(#7d5731, #5f4125); border-top: 2px solid #3f2915;
+            border-radius: 0 0 5px 5px;
+        }
+        .tray i { position: absolute; display: block; }
+        .tray .ch1 { bottom: 11px; right: 34px; width: 27px; height: 7px; border-radius: 3px 2px 3px 2px; background: #f1eee2; transform: rotate(-4deg); }
+        .tray .ch2 { bottom: 11px; right: 68px; width: 21px; height: 6px; border-radius: 2px 3px 2px 3px; background: #86aef0; transform: rotate(5deg); }
+        .tray .ch3 { bottom: 11px; right: 98px; width: 16px; height: 6px; border-radius: 3px; background: #f2a7a0; transform: rotate(-9deg); }
+        .tray .eraser { bottom: 11px; left: 30px; width: 38px; height: 14px; border-radius: 3px 4px 2px 3px; background: linear-gradient(#5b6b73 0 62%, #c9b27a 62%); transform: rotate(2deg); }
 
         #gameFrame {
             position: fixed; inset: 0; width: 100%; height: 100%; border: none;
@@ -159,28 +182,20 @@
         #blocked {
             position: fixed; inset: 0; z-index: 50;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            gap: 10px; color: var(--ink); text-align: center; padding: 24px;
+            gap: 10px; color: var(--chalk); text-align: center; padding: 24px;
         }
-        #blockedTitle { font-weight: 900; font-size: 1.4rem; }
-        #blockedSub { font-size: 1rem; font-weight: 400; opacity: 0.75; line-height: 1.9; }
+        #blockedTitle { font-weight: 900; font-size: 1.45rem; filter: url(#chalk); }
+        #blockedSub { font-size: 1rem; font-weight: 400; opacity: 0.8; line-height: 2; max-width: 360px; }
 
-        /* ═════════ صحنه‌ی «سرور خواب است» ═════════ */
-        .sky { display: none; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
-        #loader.is-closed .sky { display: block; }
-        .sky i {
-            position: absolute; width: 2.6px; height: 2.6px; border-radius: 50%; background: #e6eeff; opacity: 0.2; box-shadow: 0 0 6px rgba(190, 210, 255, 0.8);
-            animation: twinkle 3.6s ease-in-out infinite;
-        }
-        @keyframes twinkle { 0%, 100% { opacity: 0.12; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.35); } }
-
+        /* ═════════ صحنه‌ی «سرور خوابیده» ═════════ */
         #loader.is-closed {
-            width: min(92vw, 380px); padding: 20px 22px 22px;
-            background: linear-gradient(180deg, #111f36 0%, #15251f 72%, #17241e 100%);
-            border-color: rgba(150, 175, 230, 0.16);
-            max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); overflow-y: auto;
+            --padx: 22px;
+            width: min(92vw, 380px); padding: 18px var(--padx) 0;
+            max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); overflow-y: auto; overflow-x: hidden;
         }
-        #loader.is-closed h1 { font-size: 1.02rem; margin: 0 0 4px; color: var(--muted); font-weight: 700; }
-        #loader.is-closed .dots, #loader.is-closed .spinner-box, #loader.is-closed .meta,
+        #loader.is-closed h1 { font-size: 1.02rem; margin: 0 0 8px; color: var(--chalk-soft); font-weight: 700; }
+        #loader.is-closed h1::after { display: none; }
+        #loader.is-closed .bellbox, #loader.is-closed .meta,
         #loader.is-closed .progress-track, #loader.is-closed #retryBtn, #loader.is-closed #rulesGate { display: none !important; }
 
         #closedBox {
@@ -188,108 +203,136 @@
             flex-direction: column; align-items: center;
         }
         #loader.is-closed #closedBox { display: flex; animation: scene-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-        @keyframes scene-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes scene-in { from { opacity: 0; transform: translateY(10px) rotate(0.6deg); } to { opacity: 1; transform: none; } }
 
-        .closed-title { margin: 0; font-size: 1.28rem; font-weight: 900; color: var(--ink); line-height: 1.7; }
+        .closed-title { margin: 0; font-size: 1.3rem; font-weight: 900; color: var(--chalk); line-height: 1.7; filter: url(#chalk); }
 
-        .dial {
-            position: relative; width: min(60vw, 214px); aspect-ratio: 1; margin: 6px auto 4px; cursor: pointer;
-        }
-        .dial::before {
-            content: ''; position: absolute; inset: -8%; border-radius: 50%;
-            background: radial-gradient(circle, rgba(150, 185, 255, 0.26), transparent 66%);
-            animation: halo 6s ease-in-out infinite;
-        }
-        @keyframes halo { 0%, 100% { opacity: 0.55; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+        .dial { position: relative; width: min(60vw, 214px); aspect-ratio: 1; margin: 4px auto 2px; cursor: pointer; }
         .dial svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
 
-        .track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 9; }
-        .win { fill: none; stroke: #d4af37; stroke-width: 9; stroke-opacity: 0.5; }
-        .win.next { stroke-opacity: 1; filter: drop-shadow(0 0 5px rgba(212, 175, 55, 0.85)); animation: next-pulse 2.6s ease-in-out infinite; }
-        @keyframes next-pulse { 0%, 100% { stroke-opacity: 0.75; } 50% { stroke-opacity: 1; } }
-        .tk { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.2; stroke-linecap: round; }
-        .tk.major { stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.8; }
-        .dl { font-size: 10.5px; font-weight: 700; fill: rgba(220, 232, 255, 0.62); text-anchor: middle; dominant-baseline: central; }
-        .now-line { stroke: rgba(190, 210, 255, 0.35); stroke-width: 1.2; stroke-dasharray: 2 3; }
-        .now-dot { fill: #eaf1ff; filter: drop-shadow(0 0 5px rgba(170, 200, 255, 0.95)); }
-        .now-halo { fill: rgba(170, 200, 255, 0.28); animation: now-halo 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-        @keyframes now-halo { 0%, 100% { transform: scale(0.8); opacity: 0.9; } 50% { transform: scale(1.5); opacity: 0.2; } }
+        #dialStatic path { fill: none; stroke-linecap: round; }
+        .ring-track { stroke: rgba(241, 238, 226, 0.4); stroke-width: 2.2; }
+        .win path { stroke: #f2d46b; opacity: 0.62; }
+        .win.next path { stroke: #ffe58a; opacity: 0.95; }
+        .win.next { animation: win-flicker 3.3s ease-in-out infinite; }
+        @keyframes win-flicker { 0%, 100% { opacity: 1; } 37% { opacity: 0.72; } 52% { opacity: 1; } 78% { opacity: 0.85; } }
+        .tk { stroke: rgba(241, 238, 226, 0.55); stroke-width: 1.8; }
+        .dl { font-size: 10.5px; font-weight: 700; fill: rgba(241, 238, 226, 0.78); text-anchor: middle; dominant-baseline: central; }
 
-        .spark { position: absolute; font-size: 14px; line-height: 1; color: #f3e6a6; opacity: 0; pointer-events: none; animation: spark 4.6s ease-in-out infinite; text-shadow: 0 0 8px rgba(243, 230, 166, 0.9); }
-        .spark.s1 { top: 6%; left: -2%; }
-        .spark.s2 { top: 26%; right: -6%; font-size: 11px; animation-delay: 1.6s; }
-        .spark.s3 { bottom: 8%; left: 2%; font-size: 10px; animation-delay: 3.1s; }
-        @keyframes spark { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 70% { opacity: 0.2; transform: scale(0.7) rotate(70deg); } }
-        #closedBox.waking .spark { animation-duration: 1.4s; }
+        .now-line { stroke: rgba(190, 210, 255, 0.4); stroke-width: 1.3; stroke-dasharray: 2 4; fill: none; }
+        .now-dot { fill: none; stroke: #dbe7ff; stroke-width: 2; }
+        .now-fill { fill: #dbe7ff; }
+        .now-halo { fill: rgba(170, 200, 255, 0.25); animation: now-halo 2.7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+        @keyframes now-halo { 0%, 100% { transform: scale(0.8); opacity: 0.9; } 50% { transform: scale(1.55); opacity: 0.15; } }
 
-        .sleeper { transform-box: fill-box; transform-origin: 50% 62%; animation: snooze 3.8s ease-in-out infinite; }
-        @keyframes snooze { 0%, 100% { transform: scale(1) rotate(-1deg); } 50% { transform: scale(1.045) rotate(1deg); } }
-        .mouth { transform-box: fill-box; transform-origin: center; animation: snore 3.8s ease-in-out infinite; }
-        @keyframes snore { 0%, 100% { transform: scale(0.8, 0.7); } 50% { transform: scale(1.1, 1.25); } }
+        /* همکلاسی خوابیده */
+        .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6.1s ease-in-out infinite; }
+        @keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.4deg); } }
+        .chest { transform-box: fill-box; transform-origin: 50% 70%; animation: breathe-in-out 4.3s ease-in-out infinite; }
+        @keyframes breathe-in-out { 0% { transform: scale(1); } 44% { transform: scale(1.04); } 54% { transform: scale(1.04); } 84%, 100% { transform: scale(1); } }
+        .sk { fill: none; stroke: #f1eee2; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
         .eyes-open { opacity: 0; }
-        .zz { font-weight: 900; font-size: 13px; fill: #cfe0ff; opacity: 0; transform-box: fill-box; transform-origin: center; animation: zz 3.2s ease-in-out infinite; }
-        .zz.z2 { animation-delay: 1.05s; font-size: 16px; }
-        .zz.z3 { animation-delay: 2.1s; font-size: 19px; }
+        .bubble { transform-box: fill-box; transform-origin: 20% 30%; animation: bubble 7.3s ease-in-out infinite; }
+        @keyframes bubble {
+            0%, 8%  { transform: scale(0); opacity: 0.9; }
+            52%     { transform: scale(0.95); }
+            60%     { transform: scale(0.88); }
+            68%     { transform: scale(1.04); opacity: 0.9; }
+            70%     { transform: scale(1.18); opacity: 0; }
+            100%    { transform: scale(0); opacity: 0; }
+        }
+        .zz { fill: none; stroke: #cfe0ff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform-box: fill-box; transform-origin: center; animation: zz 3.9s ease-in-out infinite; }
+        .zz.z2 { animation-duration: 4.6s; animation-delay: 1.3s; }
+        .zz.z3 { animation-duration: 5.3s; animation-delay: 2.4s; }
         @keyframes zz {
-            0%   { opacity: 0;   transform: translate(0, 0) scale(0.6); }
-            25%  { opacity: 1; }
-            80%  { opacity: 0.85; }
-            100% { opacity: 0;   transform: translate(14px, -30px) scale(1.2); }
+            0%   { opacity: 0;   transform: translate(0, 0) scale(0.55) rotate(-8deg); }
+            22%  { opacity: 1; }
+            78%  { opacity: 0.8; }
+            100% { opacity: 0;   transform: translate(13px, -27px) scale(1.25) rotate(9deg); }
         }
         .rays { opacity: 0; transition: opacity 0.4s ease; transform-box: fill-box; transform-origin: center; }
         .rays line { stroke: #ffe58a; stroke-width: 2.4; stroke-linecap: round; }
 
-        .dial.nudge .sleeper { animation: nudge 0.7s ease; }
-        @keyframes nudge { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 45% { transform: rotate(8deg); } 70% { transform: rotate(-4deg); } }
+        .dial.nudge .sway { animation: nudge 0.8s ease; }
+        @keyframes nudge { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-10deg); } 45% { transform: rotate(9deg); } 70% { transform: rotate(-4deg); } }
 
-        #closedBox.almost .zz { animation-duration: 1.7s; }
-        #closedBox.almost .sleeper { animation-duration: 2s; }
-        #closedBox.almost .win.next { animation-duration: 1.1s; }
-        #closedBox.waking .zz { display: none; }
+        #closedBox.almost .zz { animation-duration: 2.1s; }
+        #closedBox.almost .chest { animation-duration: 2.6s; }
+        #closedBox.waking .zz, #closedBox.waking .bubble { display: none; }
         #closedBox.waking .eyes-closed { opacity: 0; }
         #closedBox.waking .eyes-open { opacity: 1; }
-        #closedBox.waking .rays { opacity: 1; animation: ray-spin 5s linear infinite; }
-        #closedBox.waking .sleeper { animation: wake 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) forwards; }
-        @keyframes wake { from { transform: scale(1) rotate(0); } to { transform: scale(1.12) rotate(0); } }
+        #closedBox.waking .rays { opacity: 1; animation: ray-spin 6s linear infinite; }
+        #closedBox.waking .sway { animation: wake 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) forwards; }
+        @keyframes wake { from { transform: scale(1); } to { transform: scale(1.12); } }
         @keyframes ray-spin { to { transform: rotate(360deg); } }
 
-        .count { display: flex; direction: ltr; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 8px; }
-        .unit { display: flex; flex-direction: column; align-items: center; }
+        .count { display: flex; direction: ltr; align-items: flex-start; justify-content: center; gap: 4px; margin-top: 10px; filter: url(#chalk); }
+        .unit { display: flex; flex-direction: column; align-items: center; min-width: 70px; }
+        .unit:nth-child(1) { transform: rotate(-2.2deg) translateY(1px); }
+        .unit:nth-child(3) { transform: rotate(1.4deg) translateY(-1px); }
+        .unit:nth-child(5) { transform: rotate(-0.9deg) translateY(2px); }
         .unit b {
-            display: block; min-width: 66px; padding: 8px 0 6px; font-size: 2rem; line-height: 1.15; font-weight: 900;
-            color: #f6e7a8; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px; text-align: center;
+            display: block; padding: 0 4px 3px; font-size: 2.35rem; line-height: 1.25; font-weight: 900; color: var(--chalk);
+            text-align: center; position: relative;
         }
-        .unit b.tick { animation: tick 0.4s ease; }
-        @keyframes tick { 0% { transform: translateY(-4px); color: #fff; } 100% { transform: none; } }
-        .unit span { margin-top: 5px; font-size: 0.72rem; color: var(--muted); }
-        .colon { font-size: 1.7rem; font-weight: 900; line-height: 1.5; color: rgba(246, 231, 168, 0.6); padding-top: 8px; animation: blink 1s ease-in-out infinite; }
-        @keyframes blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+        .unit b::after {
+            content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; height: 5px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 5' preserveAspectRatio='none'%3E%3Cpath d='M1 3 Q8 1 16 3 T34 2.5 T50 3.5 T59 2' fill='none' stroke='%23f2d46b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+        }
+        .unit b.tick { animation: tick 0.35s ease; }
+        @keyframes tick { 0% { transform: translateY(-3px) scale(1.04); } 100% { transform: none; } }
+        .unit span { margin-top: 3px; font-size: 0.74rem; color: var(--chalk-soft); }
+        .dots2 { display: flex; flex-direction: column; gap: 9px; padding-top: 17px; }
+        .dots2 i { display: block; width: 5px; height: 5.4px; border-radius: 50% 45% 55% 48%; background: var(--yellow); opacity: 0.85; animation: blink 1.4s ease-in-out infinite; }
+        .dots2 i:last-child { animation-delay: 0.35s; }
+        @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 
-        .nextline { margin: 12px 0 0; font-size: 0.98rem; line-height: 1.8; color: var(--ink); }
-        .nextline strong { color: #f6e7a8; font-weight: 900; }
+        .nextline { position: relative; margin: 14px 0 0; padding-bottom: 5px; font-size: 0.98rem; line-height: 1.8; color: var(--chalk); filter: url(#chalk); }
+        .nextline strong { color: var(--yellow); font-weight: 900; }
 
-        .sleepmeta { display: flex; justify-content: space-between; width: 100%; margin-top: 12px; font-size: 0.78rem; color: var(--muted); }
-        .sleepbar { width: 100%; height: 6px; margin-top: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
-        .sleepbar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(270deg, #4d6fbf, #9db8ff, #f0d97a); transition: width 1s linear; }
+        .sleepwrap { width: 100%; padding: 0 12px; margin-top: 10px; }
+        .sleepmeta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--chalk-soft); }
+        .sleepbar {
+            position: relative; height: 8px; margin-top: 24px;
+            border-bottom: 2px dashed rgba(241, 238, 226, 0.28);
+        }
+        .sleepbar i {
+            position: absolute; right: 0; bottom: -2px; height: 7px; width: 0; border-radius: 4px 2px 5px 3px;
+            background: repeating-linear-gradient(135deg, #f2d46b 0 3px, #d9b84f 3px 5px);
+        }
+        .sheep { position: absolute; bottom: 5px; right: 0; width: 38px; height: 28px; transform: translateX(50%); }
+        .sheep svg { width: 100%; height: 100%; display: block; overflow: visible; animation: hop 2.3s ease-in-out infinite; }
+        @keyframes hop {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            16% { transform: translateY(-7px) rotate(-5deg); }
+            32% { transform: translateY(0) rotate(1deg); }
+            50% { transform: translateY(-4px) rotate(3deg); }
+            62% { transform: translateY(0) rotate(0); }
+        }
 
-        .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+        .chips-title { margin: 12px 0 0; font-size: 0.76rem; color: var(--chalk-soft); }
+        .chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
         .chip {
-            padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: #f1dd8d;
-            border: 1px solid rgba(212, 175, 55, 0.38); background: rgba(212, 175, 55, 0.1);
+            padding: 5px 13px; font-size: 0.82rem; font-weight: 700; color: var(--yellow);
+            border: 2px solid rgba(242, 212, 107, 0.55); border-radius: 9px 13px 10px 12px / 12px 9px 13px 10px;
         }
-        .cap { min-height: 1.9em; margin: 12px 0 0; font-size: 0.9rem; line-height: 1.9; color: #cbd8f2; transition: opacity 0.5s ease; }
+        .chip:nth-child(2) { transform: rotate(1.2deg); }
+        .chip:nth-child(1) { transform: rotate(-1deg); }
+        .cap { min-height: 1.9em; margin: 12px 0 0; font-size: 0.9rem; line-height: 1.9; color: #d6e0f5; transition: opacity 0.5s ease; }
         .cap.fade { opacity: 0; }
 
-        @media (max-height: 640px) {
-            .dial { width: 150px; }
-            .chips, .cap { display: none; }
-            .unit b { font-size: 1.6rem; padding: 6px 0 4px; }
+        @media (max-height: 700px) {
+            .dial { width: 168px; }
+            .unit b { font-size: 1.9rem; }
+        }
+        @media (max-height: 600px) {
+            .dial { width: 140px; }
+            .chips, .chips-title, .cap, .tray { display: none; }
         }
 
-        /* ═════════ صفحه‌ی قوانین (روشن و خوانا) ═════════ */
+        /* ═════════ صفحه‌ی قوانین (دفتر مشق، روشن و خوانا) ═════════ */
         #rules {
-            --paper: #fbfdff; --line: #d9e8f5; --margin: #e4574f;
+            --paper: #fcfdff; --line: #d6e6f4; --margin: #e4574f;
             --rink: #14304a; --soft: #475f75; --hl: #ffe066; --ok: #17915f;
             position: fixed; inset: 0; z-index: 100;
             display: flex; flex-direction: column;
@@ -299,8 +342,8 @@
         }
         #rules.hidden { display: none; }
         #rules mark {
-            background: linear-gradient(transparent 58%, var(--hl) 58%);
-            color: inherit; padding: 0 2px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q8 1 20 4.5 T46 3 T72 5.5 T100 3 L99 16.5 Q86 19 70 15.5 T42 17.5 T14 15.5 T1 18 Z' fill='%23ffe066'/%3E%3C/svg%3E") no-repeat 0 92% / 100% 62%;
+            color: inherit; padding: 0 3px;
             -webkit-box-decoration-break: clone; box-decoration-break: clone;
         }
 
@@ -309,14 +352,29 @@
             padding: 14px 18px 14px; padding-top: calc(14px + env(safe-area-inset-top));
         }
         .r-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .r-title { margin: 0; font-size: 1.3rem; font-weight: 900; color: var(--rink); }
-        .r-sub { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.8; color: var(--soft); }
+        .r-title {
+            position: relative; margin: 0; font-size: 1.35rem; font-weight: 900; color: var(--rink); padding-bottom: 6px;
+        }
+        .r-title::after {
+            content: ''; position: absolute; left: -3%; right: -3%; bottom: 0; height: 7px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 7' preserveAspectRatio='none'%3E%3Cpath d='M1 4.5 Q9 1 18 4 T38 3.5 T58 4.5 T80 3 T99 4' fill='none' stroke='%23e4574f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+        }
+        .r-sub { margin: 6px 0 0; font-size: 0.9rem; line-height: 1.8; color: var(--soft); }
         .r-close {
             flex: none; font-weight: 800; font-size: 0.9rem; color: var(--rink);
-            background: #eaf2fa; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; min-height: 40px;
+            background: #eaf2fa; border: 2px solid var(--rink); padding: 8px 16px; cursor: pointer; min-height: 40px;
+            border-radius: 9px 12px 8px 13px / 12px 8px 13px 9px;
         }
-        .segs { display: flex; gap: 5px; margin-top: 12px; }
-        .segs i { flex: 1; height: 7px; border-radius: 4px; background: var(--line); transition: background 0.2s ease; }
+        .segs { display: flex; align-items: flex-end; gap: 7px; margin-top: 12px; height: 24px; }
+        .segs i { flex: 1; height: 17px; border-radius: 3px 2px 3px 2px; background: var(--line); transition: background 0.2s ease, transform 0.2s ease; }
+        .segs i:nth-child(1) { height: 20px; transform: rotate(-2deg); }
+        .segs i:nth-child(2) { height: 16px; transform: rotate(1.5deg); }
+        .segs i:nth-child(3) { height: 21px; transform: rotate(-1deg); }
+        .segs i:nth-child(4) { height: 18px; transform: rotate(2.5deg); }
+        .segs i:nth-child(5) { height: 22px; transform: rotate(-2.5deg); }
+        .segs i:nth-child(6) { height: 17px; transform: rotate(1deg); }
+        .segs i:nth-child(7) { height: 20px; transform: rotate(-1.5deg); }
+        .segs i:nth-child(8) { height: 23px; transform: rotate(2deg); }
         .segs i.on { background: var(--ok); }
 
         .r-body {
@@ -324,61 +382,73 @@
             padding: 16px 18px 28px 22px;
             background-color: var(--paper);
             background-image:
-                linear-gradient(to left, transparent 0 9px, var(--margin) 9px 10px, transparent 10px),
+                linear-gradient(to left, transparent 0 8px, var(--margin) 8px 9.5px, transparent 9.5px, transparent 13px, rgba(228, 87, 79, 0.45) 13px 14px, transparent 14px),
                 repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px);
             background-attachment: local;
         }
         .r-all {
-            display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px;
-            padding: 12px 14px; background: #fff; border: 1.5px dashed #9bbbd6; border-radius: 14px;
+            display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px;
+            padding: 12px 14px; background: #fff; border: 2px dashed #8fb3d1;
+            border-radius: 13px 17px 12px 16px / 16px 12px 17px 13px;
         }
         .r-all p { margin: 0; font-size: 0.92rem; line-height: 1.9; color: var(--soft); }
         .r-all button {
             align-self: flex-start; font-weight: 800; font-size: 0.92rem; color: var(--rink);
-            background: var(--hl); border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; min-height: 44px;
+            background: var(--hl); border: 2px solid var(--rink); padding: 9px 16px; cursor: pointer; min-height: 44px;
+            border-radius: 10px 14px 9px 15px / 14px 9px 15px 10px; box-shadow: 2px 3px 0 var(--rink);
         }
+        .r-all button:active { transform: translate(1px, 2px); box-shadow: 1px 1px 0 var(--rink); }
 
         .rule {
-            background: #fff; border: 1.5px solid var(--line); border-radius: 14px;
-            padding: 16px 16px 14px; margin: 0 0 14px;
+            background: #fff; border: 2px solid var(--line); padding: 16px 16px 14px; margin: 0 0 16px;
+            border-radius: 13px 17px 12px 16px / 16px 12px 17px 13px;
+            box-shadow: 3px 4px 0 -1px #e3eef9;
             transition: border-color 0.2s ease;
         }
-        .rule.done { border-color: rgba(23, 145, 95, 0.6); }
+        .rule:nth-of-type(even) { border-radius: 17px 12px 16px 13px / 12px 17px 13px 16px; }
+        .rule.done { border-color: rgba(23, 145, 95, 0.65); }
         .rule-head { display: flex; align-items: flex-start; gap: 12px; }
         .num {
-            flex: none; width: 34px; height: 34px; border-radius: 50%;
-            display: grid; place-content: center;
-            background: var(--rink); color: #fff; font-weight: 900; font-size: 0.98rem;
-            transition: background 0.2s ease;
+            flex: none; width: 36px; height: 36px; display: grid; place-content: center;
+            background: #fff; color: var(--rink); font-weight: 900; font-size: 1rem;
+            border: 2.5px solid var(--rink); border-radius: 52% 48% 55% 45% / 48% 54% 46% 52%;
+            transform: rotate(-6deg); transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
-        .rule.done .num { background: var(--ok); }
+        .rule:nth-of-type(even) .num { transform: rotate(5deg); border-radius: 46% 54% 47% 53% / 55% 45% 52% 48%; }
+        .rule.done .num { background: var(--ok); color: #fff; border-color: var(--ok); }
         .rule h3 { margin: 0; font-size: 1.06rem; font-weight: 900; line-height: 1.7; color: var(--rink); }
         .gist { margin: 2px 0 0; font-size: 0.96rem; font-weight: 700; line-height: 2; color: var(--rink); }
         .detail { margin: 10px 0 14px; font-size: 0.95rem; line-height: 2.05; color: var(--soft); }
         .detail strong { color: var(--rink); }
 
         .tick-box {
-            display: flex; align-items: center; gap: 12px; min-height: 50px;
-            padding: 10px 14px; background: #f3f9ff; border: 1.5px solid var(--line);
-            border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 0.95rem; color: var(--rink);
+            position: relative; display: flex; align-items: center; gap: 12px; min-height: 50px;
+            padding: 10px 14px; background: #f3f9ff; border: 2px solid var(--line);
+            border-radius: 11px 14px 10px 13px / 13px 10px 14px 11px; cursor: pointer;
+            font-weight: 700; font-size: 0.95rem; color: var(--rink);
             transition: background 0.15s ease, border-color 0.15s ease;
         }
-        .tick-box.checked { background: #e8f8f0; border-color: rgba(23, 145, 95, 0.55); }
-        .tick-box input {
-            appearance: none; -webkit-appearance: none; flex: none; margin: 0;
-            width: 26px; height: 26px; border-radius: 7px; background: #fff;
-            border: 2px solid #86a9c7; cursor: pointer;
-            display: inline-grid; place-content: center;
+        .tick-box.checked { background: #e8f8f0; border-color: rgba(23, 145, 95, 0.6); }
+        .tick-box input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+        .tick-box .box {
+            flex: none; width: 28px; height: 28px; background: #fff; border: 2.5px solid var(--rink);
+            border-radius: 7px 9px 6px 10px / 9px 6px 10px 7px; transform: rotate(-3deg);
+            display: grid; place-content: center;
         }
-        .tick-box input:checked { background: var(--ok); border-color: var(--ok); }
-        .tick-box input:checked::after { content: '✓'; color: #fff; font-size: 17px; font-weight: 900; line-height: 1; }
-        .tick-box input:focus-visible { outline: 3px solid #2b7bd6; outline-offset: 2px; }
+        .tick-box .box svg { width: 24px; height: 24px; overflow: visible; }
+        .tick-box .box path {
+            fill: none; stroke: var(--ok); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round;
+            stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset 0.28s ease;
+        }
+        .tick-box input:checked + .box { border-color: var(--ok); }
+        .tick-box input:checked + .box path { stroke-dashoffset: 0; }
+        .tick-box input:focus-visible + .box { outline: 3px solid #2b7bd6; outline-offset: 2px; }
 
         .r-badge {
             display: flex; align-items: center; gap: 14px; margin-top: 4px; padding: 12px 14px;
-            background: #fff; border: 1.5px dashed var(--line); border-radius: 14px;
+            background: #fff; border: 2px dashed var(--line); border-radius: 14px 11px 15px 12px / 11px 15px 12px 14px;
         }
-        .r-badge .eye { flex: none; width: 64px; height: 64px; border-radius: 50%; background: #0f1714; padding: 3px; }
+        .r-badge .eye { flex: none; width: 64px; height: 64px; border-radius: 50%; background: #0f1714; padding: 3px; transform: rotate(-4deg); }
         .r-badge .eye svg { width: 100%; height: 100%; display: block; }
         .r-badge p { margin: 0; font-size: 0.88rem; line-height: 1.9; color: var(--soft); }
 
@@ -389,40 +459,80 @@
         #rulesProgress { text-align: center; font-size: 0.9rem; font-weight: 800; color: var(--soft); }
         #rulesAccept {
             font-weight: 900; font-size: 1.05rem; color: #fff; background: var(--rink);
-            border: 0; border-radius: 14px; padding: 14px; cursor: pointer; min-height: 52px;
+            border: 2px solid var(--rink); padding: 13px; cursor: pointer; min-height: 52px;
+            border-radius: 13px 17px 12px 16px / 16px 12px 17px 13px; box-shadow: 4px 4px 0 var(--hl);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
-        #rulesAccept:disabled { background: #dbe5ee; color: #5b7088; cursor: not-allowed; }
+        #rulesAccept:active:not(:disabled) { transform: translate(2px, 3px); box-shadow: 2px 1px 0 var(--hl); }
+        #rulesAccept:disabled { background: #e4ecf3; border-color: #c4d3e0; color: #62788d; box-shadow: none; cursor: not-allowed; }
         #rules button:focus-visible { outline: 3px solid #2b7bd6; outline-offset: 2px; }
 
         @media print { html, body { display: none !important; } }
 
         @media (prefers-reduced-motion: reduce) {
-            .dots i { animation-name: dot-fade; }
-            @keyframes dot-fade { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-            .ring.outer { animation-duration: 3s; }
-            .ring.inner { animation-duration: 2.4s; }
-            .progress-fill::after { animation: none; }
-            .sky i, .sleeper, .mouth, .zz, .spark, .dial::before, .win.next, .now-halo, .colon, #closedBox { animation: none !important; }
+            .sky i, .moon-doodle, .bell-swing, .bell-clap, .ting, .sway, .chest, .bubble, .zz, .now-halo,
+            .win.next, .dots2 i, .sheep svg, #closedBox, #loader { animation: none !important; }
             .zz { opacity: 0.7; }
-            .rule, .tick-box, .segs i, .num, #nightVeil, .sleepbar i { transition: none; }
+            .bubble { transform: scale(0.8); }
+            .rule, .tick-box, .segs i, .num, #nightVeil, .tick-box .box path, .btn-main, #rulesAccept { transition: none; }
         }
     </style>
     <noscript><style>#loader { display: none; }</style></noscript>
 </head>
 <body>
 
+    <!-- فیلترها و الگوهای مشترک (گچ، لرزش دست) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="chalk" x="-6%" y="-12%" width="112%" height="124%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="warp"/>
+                <feDisplacementMap in="SourceGraphic" in2="warp" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="9" result="grain"/>
+                <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 1.95" result="mask"/>
+                <feComposite in="d" in2="mask" operator="in"/>
+            </filter>
+            <filter id="boil" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+                <feTurbulence id="boilTurb" type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="4" result="warp"/>
+                <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="12" result="grain"/>
+                <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 1.95" result="mask"/>
+                <feComposite in="d" in2="mask" operator="in"/>
+            </filter>
+            <pattern id="hatchY" patternUnits="userSpaceOnUse" width="4.4" height="4.4" patternTransform="rotate(38)">
+                <line x1="0" y1="0" x2="0" y2="4.4" stroke="#f2d46b" stroke-width="2"/>
+            </pattern>
+            <pattern id="hatchB" patternUnits="userSpaceOnUse" width="4.2" height="4.2" patternTransform="rotate(-32)">
+                <line x1="0" y1="0" x2="0" y2="4.2" stroke="#7fa8ee" stroke-width="2.1"/>
+            </pattern>
+            <pattern id="hatchP" patternUnits="userSpaceOnUse" width="3.6" height="3.6" patternTransform="rotate(52)">
+                <line x1="0" y1="0" x2="0" y2="3.6" stroke="#f2a7a0" stroke-width="1.7"/>
+            </pattern>
+        </defs>
+    </svg>
+
     <div id="blackout" aria-hidden="true"></div>
-    <div id="nightVeil" aria-hidden="true"></div>
+    <div id="nightVeil" aria-hidden="true">
+        <div class="sky" id="sky"></div>
+        <svg class="moon-doodle" viewBox="0 0 60 60" fill="none">
+            <path d="M40 8 C24 8 12 20 12 35 C12 49 24 55 36 53 C25 49 21 38 25 27 C28 18 33 11 40 8 Z" fill="#f2e8b4" stroke="#fff6cf" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M47 14 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 z" fill="#fff6cf"/>
+        </svg>
+    </div>
 
     <main id="loader" aria-live="polite">
-        <div class="sky" id="sky" aria-hidden="true"></div>
-
-        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-
-        <div class="spinner-box" aria-hidden="true">
-            <div class="ring outer"></div>
-            <div class="ring inner"></div>
-            <div class="core"></div>
+        <div class="bellbox" aria-hidden="true">
+            <svg viewBox="0 0 100 100">
+                <g class="bell-swing">
+                    <path d="M42 13 C42 3 58 3 58 13" fill="none" stroke="#c7a35c" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M45.5 13.5 L54 12.5 L55.5 22 L44 23 Z" fill="#8a5f33" stroke="#f1eee2" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M27 74 C25 52 33 33 50 29 C67 32 75 51 73 73 L80 80 L21 80 Z" fill="#e0b94a" stroke="#fff3bf" stroke-width="2.4" stroke-linejoin="round"/>
+                    <path d="M36 60 C37 49 41 42 47 38" fill="none" stroke="#fff3bf" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+                    <path d="M22 81 Q50 87 79 80" fill="none" stroke="#f1eee2" stroke-width="2.2" stroke-linecap="round"/>
+                    <g class="bell-clap"><circle cx="50" cy="86" r="5.6" fill="#8a5f33" stroke="#f1eee2" stroke-width="1.8"/></g>
+                </g>
+                <path class="ting" d="M14 40 L8 36" fill="none"/><path class="ting" d="M13 54 L6 54" fill="none"/>
+                <path class="ting r" d="M87 40 L93 36" fill="none"/><path class="ting r" d="M88 54 L95 54" fill="none"/>
+            </svg>
         </div>
 
         <h1>همکلاسی ها</h1>
@@ -438,92 +548,96 @@
 
         <button id="retryBtn" class="btn-main" type="button" hidden>تلاش دوباره</button>
 
-        <section id="closedBox" aria-label="سرور در حال استراحت است">
-            <p class="closed-title" id="closedTitle">سرور در حال استراحت است</p>
+        <section id="closedBox" aria-label="سرور خوابیده است">
+            <p class="closed-title" id="closedTitle">سرور خوابیده است</p>
 
             <div class="dial" id="dial" role="img" aria-label="ساعت ۲۴ ساعته‌ی بازی">
-                <span class="spark s1" aria-hidden="true">✦</span><span class="spark s2" aria-hidden="true">✦</span><span class="spark s3" aria-hidden="true">✦</span>
                 <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-                    <defs>
-                        <radialGradient id="faceGrad" cx="0.4" cy="0.35" r="0.8">
-                            <stop offset="0" stop-color="#fff6cf"/>
-                            <stop offset="1" stop-color="#e3c46a"/>
-                        </radialGradient>
-                        <radialGradient id="faceGlow" cx="0.5" cy="0.5" r="0.5">
-                            <stop offset="0" stop-color="#fff0b0" stop-opacity="0.55"/>
-                            <stop offset="1" stop-color="#fff0b0" stop-opacity="0"/>
-                        </radialGradient>
-                    </defs>
-                    <circle class="track" cx="100" cy="100" r="84"/>
-                    <g id="dialArcs"></g>
-                    <g id="dialTicks"></g>
+                    <g id="dialStatic" filter="url(#boil)"></g>
+
                     <g id="dialNow">
-                        <line class="now-line" x1="100" y1="62" x2="100" y2="20"/>
+                        <path class="now-line" d="M100 62 L100 22"/>
                         <circle class="now-halo" cx="100" cy="16" r="8"/>
-                        <circle class="now-dot" cx="100" cy="16" r="4.6"/>
+                        <circle class="now-dot" cx="100" cy="16" r="5.2"/>
+                        <circle class="now-fill" cx="100.4" cy="15.6" r="2.1"/>
                     </g>
 
-                    <g transform="translate(100 100)">
-                        <circle r="46" fill="url(#faceGlow)"/>
-                        <g class="rays">
-                            <line x1="0" y1="-42" x2="0" y2="-49"/><line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(30)"/>
-                            <line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(60)"/><line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(90)"/>
-                            <line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(120)"/><line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(150)"/>
-                            <line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(180)"/><line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(210)"/>
-                            <line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(240)"/><line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(270)"/>
-                            <line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(300)"/><line x1="0" y1="-42" x2="0" y2="-49" transform="rotate(330)"/>
-                        </g>
-                        <g class="sleeper" id="sleeper">
-                            <circle r="35" fill="url(#faceGrad)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
-                            <circle cx="-19" cy="9" r="5.5" fill="#f4a58c" opacity="0.55"/>
-                            <circle cx="19" cy="9" r="5.5" fill="#f4a58c" opacity="0.55"/>
-                            <g class="eyes-closed" fill="none" stroke="#5a4510" stroke-width="2.6" stroke-linecap="round">
-                                <path d="M-18 -1 Q-12 5 -6 -1"/>
-                                <path d="M6 -1 Q12 5 18 -1"/>
+                    <g transform="translate(100 102)">
+                        <g class="rays"></g>
+                        <g class="sway">
+                          <g class="chest">
+                            <path d="M-1 -33 C17 -34 34 -19 33 1 C32 20 17 34 -2 33 C-21 32 -34 17 -33 -2 C-32 -21 -18 -32 -1 -33 Z" fill="rgba(242,212,107,0.3)" transform="translate(1.8 2)"/>
+                            <path d="M-1 -33 C17 -34 34 -19 33 1 C32 20 17 34 -2 33 C-21 32 -34 17 -33 -2 C-32 -21 -18 -32 -1 -33 Z" fill="url(#hatchY)" transform="translate(1.8 2)" opacity="0.95"/>
+                            <ellipse cx="-19" cy="8" rx="5.6" ry="3.8" fill="url(#hatchP)" transform="rotate(-8 -19 8)"/>
+                            <ellipse cx="20" cy="9" rx="5.2" ry="3.6" fill="url(#hatchP)" transform="rotate(6 20 9)"/>
+                            <path class="sk" d="M-1 -33 C17 -34 34 -19 33 1 C32 20 17 34 -2 33 C-21 32 -34 17 -33 -2 C-32 -21 -18 -32 -1 -33 Z"/>
+                            <g class="eyes-closed">
+                                <path class="sk" d="M-18 -1 Q-12 5.5 -6 -2"/>
+                                <path class="sk" d="M5 0 Q11 6 18 -1.5"/>
                             </g>
-                            <g class="eyes-open" fill="#3d300c">
-                                <circle cx="-12" cy="0" r="3.6"/><circle cx="12" cy="0" r="3.6"/>
-                                <circle cx="-10.8" cy="-1.2" r="1.1" fill="#fff"/><circle cx="13.2" cy="-1.2" r="1.1" fill="#fff"/>
+                            <g class="eyes-open" fill="#2d2308">
+                                <circle cx="-12" cy="0" r="3.8"/><circle cx="12" cy="0.5" r="3.6"/>
+                                <circle cx="-10.7" cy="-1.3" r="1.2" fill="#fff"/><circle cx="13.3" cy="-0.8" r="1.1" fill="#fff"/>
                             </g>
-                            <ellipse class="mouth" cx="0" cy="17" rx="3.6" ry="3" fill="#8a5a2a"/>
-                            <path d="M-35 -9 C-33 -40 4 -52 27 -33 C35 -25 39 -10 38 2 C31 -7 26 -12 20 -15 C6 -22 -17 -20 -35 -9 Z" fill="#3b5bb5"/>
-                            <path d="M-36 -10 Q-2 -26 34 -13" fill="none" stroke="#f4f0e6" stroke-width="6.5" stroke-linecap="round"/>
-                            <circle cx="38" cy="5" r="6.5" fill="#f4f0e6"/>
+                            <path class="sk" d="M-4 15.5 Q0 19.5 4.5 15" stroke-width="2.1"/>
+                            <g class="bubble"><circle cx="9" cy="19" r="8.5" fill="rgba(255,255,255,0.12)" stroke="#f1eee2" stroke-width="1.6"/><path d="M5 16 Q6 13 9 12.5" fill="none" stroke="#f1eee2" stroke-width="1.4" stroke-linecap="round"/></g>
+                            <path d="M-34 -8 C-32 -39 5 -53 28 -34 C37 -26 41 -10 40 4 C33 -6 27 -11 20 -15 C6 -21 -16 -19 -34 -8 Z" fill="url(#hatchB)" transform="translate(1.6 1.8)"/>
+                            <path class="sk" d="M-34 -8 C-32 -39 5 -53 28 -34 C37 -26 41 -10 40 4 C33 -6 27 -11 20 -15 C6 -21 -16 -19 -34 -8 Z"/>
+                            <path class="sk" d="M-35 -10 Q-1 -26 35 -13" stroke-width="5"/>
+                            <circle cx="39.5" cy="6" r="6.3" fill="#f1eee2" fill-opacity="0.85" stroke="#f1eee2" stroke-width="1.6"/>
+                          </g>
                         </g>
-                        <text class="zz z1" x="26" y="-30">Z</text>
-                        <text class="zz z2" x="30" y="-38">z</text>
-                        <text class="zz z3" x="34" y="-46">z</text>
+                        <path class="zz z1" d="M24 -34 L32 -34 L24 -26 L33 -26"/>
+                        <path class="zz z2" d="M30 -45 L39 -45 L30 -36 L40 -36"/>
+                        <path class="zz z3" d="M36 -58 L47 -58 L36 -47 L48 -47"/>
                     </g>
                 </svg>
             </div>
 
             <div class="count" aria-hidden="true">
                 <div class="unit"><b id="uH">۰۰</b><span>ساعت</span></div>
-                <div class="colon">:</div>
+                <div class="dots2"><i></i><i></i></div>
                 <div class="unit"><b id="uM">۰۰</b><span>دقیقه</span></div>
-                <div class="colon">:</div>
+                <div class="dots2"><i></i><i></i></div>
                 <div class="unit"><b id="uS">۰۰</b><span>ثانیه</span></div>
             </div>
 
             <p class="nextline" id="nextLine"></p>
 
-            <div class="sleepmeta"><span>استراحت سرور</span><span id="sleepPct">۰٪</span></div>
-            <div class="sleepbar" aria-hidden="true"><i id="sleepFill"></i></div>
+            <div class="sleepwrap">
+                <div class="sleepmeta"><span>خواب سرور (گوسفندها را بشمار)</span><span id="sleepPct">۰٪</span></div>
+                <div class="sleepbar" aria-hidden="true">
+                    <i id="sleepFill"></i>
+                    <div class="sheep" id="sheep">
+                        <svg viewBox="0 0 40 30" fill="none" stroke="#f1eee2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 18 C8 18 7 11.5 12 10.5 C12 5 19 4 21 8.5 C24 3.5 32 5.5 31.5 10.5 C37 11 37 18 31.5 19 C30 23 24 23 22 21 C19 24.5 13 23.5 12.5 20 Z" fill="rgba(241,238,226,0.16)"/>
+                            <path d="M13 17 C8.5 14.5 4.5 15.5 3.5 18.5 C3 21 5.5 22.5 8.5 21.5 C11.5 20.5 12.5 19 13 17 Z" fill="rgba(60,60,60,0.55)"/>
+                            <circle cx="6.5" cy="17.5" r="0.9" fill="#f1eee2" stroke="none"/>
+                            <path d="M10.5 14 C8.5 11.5 6.5 12 6 13.5"/>
+                            <path d="M16 22 L15.5 28 M21 22.5 L21 28 M26 22 L26.5 28 M30 20.5 L31.5 26"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
 
+            <p class="chips-title">ساعت‌های باز بودن (به وقت ایران)</p>
             <div class="chips" id="chips"></div>
             <p class="cap" id="cap"></p>
         </section>
 
         <div id="rulesGate" hidden>
-            <p id="gateText">قبل از ورود، قوانین بازی را بخوانید و بپذیرید.</p>
+            <p id="gateText">قبل از ورود، قوانین بازی را بخوان و بپذیر.</p>
             <button type="button" id="openRules" class="btn-main">خواندن قوانین و ورود</button>
             <div id="securityNote">اتصال شما به‌صورت امن برقرار می‌شود.</div>
         </div>
+
+        <div class="tray" aria-hidden="true"><i class="ch1"></i><i class="ch2"></i><i class="ch3"></i><i class="eraser"></i></div>
     </main>
 
     <div id="blocked" role="alert" hidden>
         <span id="blockedTitle">خطا در احراز هویت</span>
         <span id="blockedSub">دسترسی غیرمجاز</span>
+        <button id="blockedRetry" class="btn-main" type="button" hidden>بررسی دوباره</button>
     </div>
 
     <section id="rules" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
@@ -532,13 +646,13 @@
                 <h2 class="r-title" id="rulesTitle">قوانین بازی</h2>
                 <button type="button" class="r-close" id="rulesClose">بستن</button>
             </div>
-            <p class="r-sub">۸ قانون کوتاه؛ هر کدام را بخوانید و تیک بزنید.</p>
+            <p class="r-sub">۸ قانون کوتاه؛ هر کدام را بخوان و تیک بزن.</p>
             <div class="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </header>
 
         <div class="r-body" id="rulesBody">
             <div class="r-all">
-                <p>همه‌ی قانون‌ها را خواندید؟ با یک دکمه همه را تیک بزنید.</p>
+                <p>همه‌ی قانون‌ها را خواندی؟ با یک دکمه همه را تیک بزن.</p>
                 <button type="button" id="acceptAll">تیک زدن همه‌ی قانون‌ها</button>
             </div>
 
@@ -551,7 +665,7 @@
                     </div>
                 </div>
                 <p class="detail">تمام متن‌ها، تصاویر، شخصیت‌ها، کدها و طراحی‌های این بازی متعلق به سازنده است. کپی‌برداری، بازنشر، تغییر یا استفاده تجاری از آن‌ها بدون اجازه‌ی کتبی سازنده ممنوع است. اگر بازی را دوست دارید، به‌جای کپی، لینک آن را برای دوستانتان بفرستید.</p>
-                <label class="tick-box"><input type="checkbox" data-req="1"><span>خواندم و می‌پذیرم</span></label>
+                <label class="tick-box"><input type="checkbox" data-req="1"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
             <article class="rule" data-rule="2">
@@ -563,7 +677,7 @@
                     </div>
                 </div>
                 <p class="detail">این بازی با سبک طنز و گاهی مسخره‌آمیز ساخته شده و فقط برای سرگرمی است. ممکن است بعضی موقعیت‌ها، شخصیت‌ها یا دیالوگ‌ها کنایه‌آمیز به نظر برسند، اما قصد توهین، تبعیض یا آزار واقعی در کار نیست. اگر این سبک شوخی را دوست ندارید، لطفاً بازی را ادامه ندهید.</p>
-                <label class="tick-box"><input type="checkbox" data-req="2"><span>خواندم و می‌پذیرم</span></label>
+                <label class="tick-box"><input type="checkbox" data-req="2"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
             <article class="rule" data-rule="3">
@@ -575,7 +689,7 @@
                     </div>
                 </div>
                 <p class="detail">بعضی شخصیت‌ها، رویدادها و فضاهای بازی از دنیای دانش‌آموزان و کلاس‌های درس الهام گرفته‌اند تا بازی برایتان آشناتر باشد. این الهام‌گیری درباره‌ی هیچ فرد، مدرسه یا کلاس مشخصی ادعایی ندارد. اگر به این شباهت‌ها حساس هستید، بازی را ادامه ندهید.</p>
-                <label class="tick-box"><input type="checkbox" data-req="3"><span>خواندم و می‌پذیرم</span></label>
+                <label class="tick-box"><input type="checkbox" data-req="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
             <article class="rule" data-rule="4">
@@ -587,7 +701,7 @@
                     </div>
                 </div>
                 <p class="detail">سازنده با به‌روزرسانی امنیتی، جلوگیری از دسترسی غیرمجاز و پایش رفتارهای مشکوک از شما در برابر هکرها، بدافزارها و فیشینگ محافظت می‌کند. با این حال هیچ سیستمی کاملاً امن نیست؛ اطلاعات حساس مثل رمز عبور و اطلاعات بانکی را هرگز در بازی یا برای دیگران ننویسید.</p>
-                <label class="tick-box"><input type="checkbox" data-req="4"><span>خواندم و می‌پذیرم</span></label>
+                <label class="tick-box"><input type="checkbox" data-req="4"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
             <article class="rule" data-rule="5">
@@ -599,7 +713,7 @@
                     </div>
                 </div>
                 <p class="detail">توهین، تهدید، آزار، نفرت‌پراکنی و قلدری نسبت به سایر بازیکنان و سازنده ممنوع است. بازی برای سرگرمی است، نه درگیری. در صورت رفتار نامناسب، سازنده می‌تواند دسترسی شما را محدود یا مسدود کند.</p>
-                <label class="tick-box"><input type="checkbox" data-req="5"><span>خواندم و می‌پذیرم</span></label>
+                <label class="tick-box"><input type="checkbox" data-req="5"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
             <article class="rule" data-rule="6">
@@ -611,7 +725,7 @@
                     </div>
                 </div>
                 <p class="detail">استفاده از ربات، اسکریپت خودکار، هک، دستکاری کد، اکسپلویت و هر روش دیگری که تجربه‌ی بازی را برای دیگران خراب کند ممنوع است. در صورت شناسایی تقلب، سازنده می‌تواند دسترسی را محدود یا نتیجه‌ها را باطل کند.</p>
-                <label class="tick-box"><input type="checkbox" data-req="6"><span>خواندم و می‌پذیرم</span></label>
+                <label class="tick-box"><input type="checkbox" data-req="6"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
             <article class="rule" data-rule="7">
@@ -623,7 +737,7 @@
                     </div>
                 </div>
                 <p class="detail">سرور بازی فقط در این ساعت‌ها باز است: <strong id="rule7Hours">۰۹:۰۰ تا ۱۱:۰۰ و ۱۸:۰۰ تا ۲۳:۰۰</strong> (به وقت ایران). در بقیه‌ی ساعت‌ها سرور بسته می‌شود و اگر وسط بازی ساعت مجاز تمام شود، بازی قطع می‌شود. بازی ممکن است هر زمان به‌روزرسانی، تغییر، تعلیق یا متوقف شود و سازنده تعهدی به حفظ دائمی محتوا ندارد. استفاده از بازی به صلاحدید خودتان است و مسئولیت انتخاب‌ها و زمانی که صرف می‌کنید با خودتان است.</p>
-                <label class="tick-box"><input type="checkbox" data-req="7"><span>خواندم و می‌پذیرم</span></label>
+                <label class="tick-box"><input type="checkbox" data-req="7"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
             <article class="rule" data-rule="8">
@@ -634,8 +748,8 @@
                         <p class="gist"><mark>اکانت شما فقط برای ادامه‌ی بازی ذخیره می‌شود.</mark></p>
                     </div>
                 </div>
-                <p class="detail">اطلاعات اکانت شما (مثل نام کاربری و پیشرفت بازی) فقط برای ادامه‌ی بازی ذخیره می‌شود. این صفحه IP، موقعیت و مشخصات دستگاه شما را ذخیره نمی‌کند.</p>
-                <label class="tick-box"><input type="checkbox" data-req="8"><span>خواندم و می‌پذیرم</span></label>
+                <p class="detail">اطلاعات اکانت شما (مثل نام کاربری و پیشرفت بازی) فقط برای ادامه‌ی بازی ذخیره می‌شود. برای جلوگیری از سوءاستفاده، IP شما یک لحظه با یک سرویس عمومی بررسی می‌شود (تا VPN و ربات مشخص شود) و جایی ذخیره نمی‌شود. موقعیت و مشخصات دستگاه شما هم ذخیره نمی‌شود.</p>
+                <label class="tick-box"><input type="checkbox" data-req="8"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
             <div class="r-badge">
@@ -684,7 +798,7 @@
                         <circle cx="80" cy="118" r="4" fill="none" stroke="url(#goldGrad)" stroke-width="1" opacity="0.7"/>
                         <path d="M80 114 L80 122 M76 118 L84 118" stroke="url(#goldGrad)" stroke-width="0.8" opacity="0.7"/>
                     </svg></div>
-                <p>این صفحه هیچ اطلاعات شخصی (مثل IP یا موقعیت) از شما ذخیره نمی‌کند.</p>
+                <p>IP شما فقط یک لحظه بررسی می‌شود و هیچ‌جا ذخیره نمی‌شود.</p>
             </div>
         </div>
 
@@ -710,20 +824,28 @@
 
             /* ═══════════════ تنظیمات ═══════════════ */
             const CONFIG = Object.freeze({
-                // آدرس سرور بازی. اگر آدرس دیگری هم داری (میرور/دامنه‌ی شخصی) اینجا اضافه کن؛ اولین آدرسی که جواب بدهد انتخاب می‌شود.
-                GAME_URLS: ['https://size-hamkelas.onrender.com'],
+                // آدرس سرور بازی (لینک کوتاه). اگر آدرس دیگری هم داری اضافه کن؛ اولین آدرسی که جواب بدهد انتخاب می‌شود.
+                GAME_URLS: ['https://B2n.ir/Hankelasis'],
+                // true: قبل از باز کردن بازی، سرور با یک درخواست سبک بررسی می‌شود. اگر لینک کوتاه با درخواست‌های تکراری مشکل داشت false کن.
+                PROBE: true,
                 // اختیاری: آدرسی که در ساعت غیرمجاز یک درخواست «خوابیدن» به آن فرستاده می‌شود (خالی = غیرفعال).
-                // سمت سرور حتماً باید خودش ساعت را بررسی کند؛ این درخواست بدون رمز است و هر کسی می‌تواند آن را بفرستد.
+                // سمت سرور حتماً باید خودش ساعت را بررسی کند؛ این درخواست رمز ندارد و هر کسی می‌تواند آن را بفرستد.
                 SLEEP_REQUEST_URL: '',
                 TIMEZONE: 'Asia/Tehran',
                 SCHEDULE: [['09:00', '11:00'], ['18:00', '23:00']],   // ساعت‌های مجاز به وقت ایران
+                // بن IPهای مشکوک (بدون ذخیره‌ی چیزی؛ اگر سرویس‌ها جواب ندهند، کاربر بلاک نمی‌شود)
+                IP_CHECK: true,
+                IP_BLOCK: Object.freeze({ vpn: true, proxy: true, tor: true, hosting: true }),
+                IP_MAX_RISK: 80,
+                IP_CHECK_TIMEOUT: 5000,
+                IP_WAIT_MS: 2500,
                 RULES_VERSION: 3,
                 RULES_KEY: 'hk_rules_accepted_v3',
                 OLD_KEYS: ['hk_banned_v1'],
                 RULES_REQUIRED: 8,
                 COLD_START_WAIT: 16000,
                 WARM_RTT: 1200,
-                POLL_MS: 1500,
+                POLL_MS: 2500,
                 PROBE_TIMEOUT: 6000,
                 SLOW_HINT_MS: 12000,
                 LOAD_TIMEOUT: 90000,
@@ -755,6 +877,7 @@
             const sleep = ms => new Promise(r => setTimeout(r, ms));
             const fmt = new Intl.NumberFormat('fa-IR');
             const faDigits = s => String(s).replace(/\d/g, d => fmt.format(+d));
+            const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
             /* ═══════════════ دروازه محیط (ربات / فریم) ═══════════════ */
             const BOT_RE = /googlebot|bingbot|yandex(?:bot|images)|baiduspider|duckduckbot|slurp|applebot|gptbot|chatgpt|oai-searchbot|claudebot|claude-web|anthropic|perplexity|ccbot|bytespider|amazonbot|facebookexternalhit|twitterbot|linkedinbot|semrush|ahrefs|mj12bot|petalbot|headless|phantomjs|puppeteer|playwright|selenium|lighthouse|\b(?:bot|crawler|spider|scraper)\b|curl\/|wget\/|python|java\//i;
@@ -763,24 +886,35 @@
                 try { return window.top !== window.self; } catch (e) { return true; }
             }
 
-            function showBlocked(title, sub) {
+            let banned = false;
+            function showBlocked(title, sub, canRetry) {
+                banned = true;
+                flowId++;
+                stopProgress();
+                clearFlowTimers();
+                leaveClosed();
                 loader.hidden = true;
-                document.body.classList.remove('night');
                 rulesScreen.classList.add('hidden');
                 frame.remove();
                 $('blockedTitle').textContent = title;
                 $('blockedSub').textContent = sub;
+                $('blockedRetry').hidden = !canRetry;
                 blocked.hidden = false;
             }
 
             const ua = navigator.userAgent || '';
             if (!ua || BOT_RE.test(ua) || navigator.webdriver === true ||
                 (!CONFIG.ALLOW_EMBEDDING && isEmbedded())) {
-                showBlocked('خطا در احراز هویت', 'دسترسی غیرمجاز');
+                loader.hidden = true; frame.remove();
+                $('blockedTitle').textContent = 'خطا در احراز هویت';
+                $('blockedSub').textContent = 'دسترسی غیرمجاز';
+                blocked.hidden = false;
                 return;
             }
 
-            // نسخه‌ی قدیمی بعضی کاربران (مثلاً با VPN) را برای همیشه بن می‌کرد؛ این بن پاک می‌شود.
+            $('blockedRetry').addEventListener('click', () => location.reload());
+
+            // نسخه‌ی قدیمی بعضی کاربران را برای همیشه بن می‌کرد؛ این بن پاک می‌شود.
             try { CONFIG.OLD_KEYS.forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
 
             /* ═══════════════ ساعت کاری (به وقت ایران) ═══════════════ */
@@ -831,7 +965,7 @@
                 for (let j = 1; j <= 1440; j++) {
                     if (minuteOpen((((t.m - j) % 1440) + 1440) % 1440)) { elapsed = (j - 1) * 60000 + t.s * 1000; break; }
                 }
-                return { ms: ms, elapsed: elapsed, openMinute: openMinute, tomorrow: tomorrow, nowMinute: t.m + t.s / 60 };
+                return { ms: ms, elapsed: elapsed, openMinute: openMinute, tomorrow: tomorrow };
             }
 
             const hoursText = CONFIG.SCHEDULE.map(w => faDigits(w[0]) + ' تا ' + faDigits(w[1])).join(' و ');
@@ -917,6 +1051,77 @@
                 if (frame.getAttribute('src') !== expectedSrc) frame.setAttribute('src', expectedSrc);
             }).observe(frame, { attributes: true, attributeFilter: ['sandbox', 'src'] });
 
+            /* ═══════════════ بن IPهای مشکوک (فقط بررسی؛ هیچ‌چیز ذخیره نمی‌شود) ═══════════════ */
+            function abortFetch(url, init, ms) {
+                const ctl = new AbortController();
+                const t = setTimeout(() => ctl.abort(), ms);
+                return fetch(url, Object.assign({ signal: ctl.signal }, init)).finally(() => clearTimeout(t));
+            }
+
+            const isTrue = v => v === true || v === 'true';
+            const isBool = v => typeof v === 'boolean' || v === 'true' || v === 'false';
+            const IP_PROVIDERS = [
+                {   // checkip.me: پاسخ ساده یا تودرتو (detections)
+                    url: 'https://checkip.me/json',
+                    read: d => {
+                        if (!d || typeof d !== 'object') return null;
+                        const s = (d.detections && typeof d.detections === 'object') ? Object.assign({}, d, d.detections) : d;
+                        return { vpn: s.vpn, proxy: s.proxy, tor: s.tor, hosting: s.hosting, risk: s.risk };
+                    }
+                },
+                {   // ipapi.is (پشتیبان)
+                    url: 'https://api.ipapi.is/',
+                    read: d => (d && typeof d === 'object') ? { vpn: d.is_vpn, proxy: d.is_proxy, tor: d.is_tor, hosting: d.is_datacenter } : null
+                }
+            ];
+            const IP_REASONS = {
+                tor: 'روی دستگاه شما Tor فعال است.',
+                vpn: 'روی دستگاه شما VPN روشن است.',
+                proxy: 'روی دستگاه شما پروکسی روشن است.',
+                hosting: 'IP شما مربوط به یک سرور یا هاستینگ است، نه یک کاربر معمولی.',
+                risk: 'IP شما ریسک بالایی دارد.'
+            };
+
+            /** null یعنی «نامشخص» (پاسخ خراب)؛ آن‌وقت کاربر بلاک نمی‌شود */
+            function judgeIP(f) {
+                if (!f) return null;
+                if (!['vpn', 'proxy', 'tor', 'hosting'].some(k => isBool(f[k]))) return null;
+                const B = CONFIG.IP_BLOCK;
+                if (B.tor && isTrue(f.tor)) return { bad: true, reason: 'tor' };
+                if (B.vpn && isTrue(f.vpn)) return { bad: true, reason: 'vpn' };
+                if (B.proxy && isTrue(f.proxy)) return { bad: true, reason: 'proxy' };
+                if (B.hosting && isTrue(f.hosting)) return { bad: true, reason: 'hosting' };
+                const risk = Number(f.risk);
+                if (CONFIG.IP_MAX_RISK > 0 && f.risk !== null && f.risk !== undefined && Number.isFinite(risk) && risk >= CONFIG.IP_MAX_RISK) return { bad: true, reason: 'risk' };
+                return { bad: false };
+            }
+
+            function onBadIP(reason) {
+                if (banned) return;
+                showBlocked('IP شما مشکوک است',
+                    (IP_REASONS[reason] || '') + ' اگر VPN یا پروکسی روشن است خاموشش کن و دوباره امتحان کن. اگر فکر می‌کنی اشتباه شده، به سازنده بگو.', true);
+            }
+
+            /** هر سرویسی که IP را مشکوک بداند، همان لحظه بلاک می‌شود؛ promise با اولین پاسخ معتبر آماده می‌شود. */
+            const ipDone = (function startIpCheck() {
+                if (!CONFIG.IP_CHECK) return Promise.resolve(null);
+                return new Promise(resolve => {
+                    let left = IP_PROVIDERS.length, settled = false;
+                    const finish = v => { if (!settled) { settled = true; resolve(v); } };
+                    IP_PROVIDERS.forEach(p => {
+                        abortFetch(p.url, { cache: 'no-store', credentials: 'omit', mode: 'cors' }, CONFIG.IP_CHECK_TIMEOUT)
+                            .then(r => (r.ok ? r.json() : null))
+                            .then(d => judgeIP(p.read(d)))
+                            .catch(() => null)
+                            .then(v => {
+                                if (v && v.bad) onBadIP(v.reason);
+                                if (v) finish(v);
+                                else if (--left === 0) finish(null);
+                            });
+                    });
+                });
+            })();
+
             /* ═══════════════ نوار پیشرفت و وضعیت ═══════════════ */
             const PHASES = [
                 [0, 'در حال آماده‌سازی…'],
@@ -990,21 +1195,17 @@
             }
 
             /* ═══════════════ انتخاب آدرس سرور (اولین آدرسی که جواب بدهد) ═══════════════ */
-            function abortFetch(url, init, ms) {
-                const ctl = new AbortController();
-                const t = setTimeout(() => ctl.abort(), ms);
-                return fetch(url, Object.assign({ signal: ctl.signal }, init)).finally(() => clearTimeout(t));
-            }
-
             async function probeOne(base) {
                 const t0 = performance.now();
                 try {
-                    await abortFetch(base + '/', { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }, CONFIG.PROBE_TIMEOUT);
+                    // خود آدرس را بدون هیچ تغییری صدا می‌زنیم (لینک کوتاه نباید اسلش اضافه بگیرد)
+                    await abortFetch(new URL(base).href, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }, CONFIG.PROBE_TIMEOUT);
                     return { base: base, rtt: performance.now() - t0 };
                 } catch (e) { return null; }
             }
 
             function pickEndpoint() {
+                if (!CONFIG.PROBE) return Promise.resolve({ base: CONFIG.GAME_URLS[0], rtt: Infinity });
                 return new Promise(resolve => {
                     const list = CONFIG.GAME_URLS.map(probeOne);
                     let left = list.length;
@@ -1027,7 +1228,7 @@
                 } catch (e) { /* ignore */ }
             }
 
-            /* ═══════════════ صحنه‌ی «سرور خواب است» ═══════════════ */
+            /* ═══════════════ صحنه‌ی «سرور خوابیده» (تخته‌سیاه، دست‌ساز) ═══════════════ */
             const NS = 'http://www.w3.org/2000/svg';
             const closedBox = $('closedBox');
             const dial = $('dial');
@@ -1035,6 +1236,7 @@
             const nextLine = $('nextLine');
             const sleepFill = $('sleepFill');
             const sleepPct = $('sleepPct');
+            const sheepEl = $('sheep');
             const capEl = $('cap');
             const angleOf = m => 180 + (m / 1440) * 360;        // نیمه‌شب پایین، ظهر بالا
             const svgEl = (name, attrs) => {
@@ -1044,32 +1246,56 @@
             };
 
             (function buildScene() {
-                const arcs = $('dialArcs'), ticks = $('dialTicks');
-                WINDOWS.forEach((w, i) => {
+                let seed = 7;
+                const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+                const pt = (r, deg) => { const a = deg * Math.PI / 180; return [100 + r * Math.sin(a), 100 - r * Math.cos(a)]; };
+                const f1 = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+                // مسیر دست‌کشیده روی یک دایره: کمی لرزان و بدون بسته شدن کامل (مثل دایره‌ی دست‌ساز)
+                function ringPath(r, a0, a1, wob, drift) {
+                    const n = Math.max(8, Math.round(Math.abs(a1 - a0) / 5));
+                    const pts = [];
+                    for (let i = 0; i <= n; i++) {
+                        const rr = r + Math.sin(i * 0.8 + r) * wob + (rnd() - 0.5) * wob + (i / n) * drift;
+                        pts.push(pt(rr, a0 + (a1 - a0) * (i / n)));
+                    }
+                    let d = 'M' + f1(pts[0]);
+                    for (let i = 1; i < pts.length - 1; i++) {
+                        d += ' Q' + f1(pts[i]) + ' ' + f1([(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]);
+                    }
+                    return d + ' L' + f1(pts[pts.length - 1]);
+                }
+                const stat = $('dialStatic');
+                stat.appendChild(svgEl('path', { class: 'ring-track', d: ringPath(84, 168, 168 + 372, 0.9, 2.2) }));
+                WINDOWS.forEach(w => {
                     const len = (w[1] - w[0] + 1440) % 1440;
                     if (!len) return;
-                    arcs.appendChild(svgEl('circle', {
-                        class: 'win', 'data-start': w[0], cx: 100, cy: 100, r: 84, pathLength: 1440,
-                        'stroke-dasharray': len + ' ' + (1440 - len),
-                        transform: 'rotate(' + (angleOf(w[0]) - 90) + ' 100 100)'
-                    }));
+                    const a0 = angleOf(w[0]), a1 = a0 + len / 4;
+                    const g = svgEl('g', { class: 'win', 'data-start': w[0] });
+                    [[79.5, 3.3], [84, 3.9], [88.5, 3.1]].forEach(p => {
+                        g.appendChild(svgEl('path', { d: ringPath(p[0], a0 + (rnd() - 0.5) * 2.6, a1 + (rnd() - 0.5) * 2.6, 0.7, 0), 'stroke-width': p[1] }));
+                    });
+                    stat.appendChild(g);
                 });
                 for (let h = 0; h < 24; h++) {
                     const major = h % 6 === 0;
-                    const a = angleOf(h * 60) * Math.PI / 180;
-                    const r1 = major ? 62 : 66, r2 = 72;
-                    ticks.appendChild(svgEl('line', {
-                        class: 'tk' + (major ? ' major' : ''),
-                        x1: 100 + r1 * Math.sin(a), y1: 100 - r1 * Math.cos(a),
-                        x2: 100 + r2 * Math.sin(a), y2: 100 - r2 * Math.cos(a)
-                    }));
+                    const a = angleOf(h * 60) + (rnd() - 0.5) * 2;
+                    const r1 = (major ? 61 : 65.5) + (rnd() - 0.5) * 1.6, r2 = 71.5 + (rnd() - 0.5) * 1.4;
+                    const p1 = pt(r1, a), p2 = pt(r2, a);
+                    stat.appendChild(svgEl('path', { class: 'tk', d: 'M' + f1(p1) + ' L' + f1(p2), 'stroke-width': major ? 2.3 : 1.6, fill: 'none', 'stroke-linecap': 'round' }));
                 }
                 [[0, '۰'], [6, '۶'], [12, '۱۲'], [18, '۱۸']].forEach(l => {
-                    const a = angleOf(l[0] * 60) * Math.PI / 180;
-                    const t = svgEl('text', { class: 'dl', x: 100 + 54 * Math.sin(a), y: 100 - 54 * Math.cos(a) });
+                    const p = pt(53, angleOf(l[0] * 60));
+                    const t = svgEl('text', { class: 'dl', x: p[0].toFixed(1), y: p[1].toFixed(1), transform: 'rotate(' + ((rnd() - 0.5) * 12).toFixed(1) + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')' });
                     t.textContent = l[1];
-                    ticks.appendChild(t);
+                    stat.appendChild(t);
                 });
+                const rays = document.querySelector('.rays');
+                for (let i = 0; i < 12; i++) {
+                    const a = i * 30 + (rnd() - 0.5) * 6;
+                    const x1 = 43 * Math.sin(a * Math.PI / 180), y1 = -43 * Math.cos(a * Math.PI / 180);
+                    const len = 7 + rnd() * 4;
+                    rays.appendChild(svgEl('line', { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: ((43 + len) * Math.sin(a * Math.PI / 180)).toFixed(1), y2: (-(43 + len) * Math.cos(a * Math.PI / 180)).toFixed(1) }));
+                }
                 const chips = $('chips');
                 CONFIG.SCHEDULE.forEach(w => {
                     const c = document.createElement('span');
@@ -1078,22 +1304,29 @@
                     chips.appendChild(c);
                 });
                 const sky = $('sky');
-                let seed = 20260;
-                const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-                for (let i = 0; i < 18; i++) {
+                for (let i = 0; i < 26; i++) {
                     const s = document.createElement('i');
                     s.style.left = (rnd() * 100).toFixed(1) + '%';
-                    s.style.top = (rnd() * 62).toFixed(1) + '%';
+                    s.style.top = (rnd() * 70).toFixed(1) + '%';
                     s.style.animationDelay = (rnd() * 3.6).toFixed(2) + 's';
-                    s.style.animationDuration = (2.6 + rnd() * 2.4).toFixed(2) + 's';
+                    s.style.animationDuration = (2.6 + rnd() * 2.8).toFixed(2) + 's';
                     sky.appendChild(s);
                 }
             })();
 
+            // «لرزش دست»: خطوط ساعت با چند نسخه‌ی کمی متفاوت، پشت‌سرهم، انگار هر بار دوباره کشیده می‌شوند
+            let boilTimer = 0, boilN = 0;
+            function startBoil() {
+                clearInterval(boilTimer);
+                if (reducedMotion) return;
+                const turb = $('boilTurb');
+                boilTimer = setInterval(() => { boilN = (boilN % 5) + 1; turb.setAttribute('seed', String(boilN * 3 + 1)); }, 200);
+            }
+
             const CAPTIONS = [
                 'همکلاسی‌ها خوابیده‌اند… 😴',
                 'زنگ بعدی کم‌کم نزدیک می‌شود',
-                'کمی صبر کن؛ سرور استراحتش که تمام شد بیدار می‌شود',
+                'کمی صبر کن؛ سرور که خوابش تمام شد بیدار می‌شود',
                 'اگر دوست داری، لینک بازی را برای دوستانت بفرست'
             ];
             let capIdx = 0, capTimer = 0, capHold = 0;
@@ -1117,12 +1350,12 @@
                 dial.classList.remove('nudge');
                 void dial.offsetWidth;
                 dial.classList.add('nudge');
-                setTimeout(() => dial.classList.remove('nudge'), 750);
+                setTimeout(() => dial.classList.remove('nudge'), 850);
                 capHold = Date.now() + 4000;
                 setCaption('هنوز بازی باز نشده! بگذار بخوابد 😴');
             });
 
-            let openAtTs = 0, sleepStartTs = 0, nextStartMin = null, lastMinuteLabel = -1;
+            let openAtTs = 0, sleepStartTs = 0, lastMinuteLabel = -1;
             let countdownTimer = 0, wakeTimer = 0;
 
             function p2(n) { return fmt.format(Math.floor(n / 10)) + fmt.format(n % 10); }
@@ -1143,11 +1376,11 @@
                 const total = Math.max(1, openAtTs - sleepStartTs);
                 const pct = Math.min(100, Math.max(0, ((now - sleepStartTs) / total) * 100));
                 sleepFill.style.width = pct.toFixed(1) + '%';
+                sheepEl.style.right = pct.toFixed(1) + '%';
                 sleepPct.textContent = fmt.format(Math.floor(pct)) + '٪';
 
                 const t = tehranNow(new Date());
-                const a = angleOf(t.m + t.s / 60);
-                $('dialNow').setAttribute('transform', 'rotate(' + a.toFixed(2) + ' 100 100)');
+                $('dialNow').setAttribute('transform', 'rotate(' + angleOf(t.m + t.s / 60).toFixed(2) + ' 100 100)');
                 if (t.m !== lastMinuteLabel) {
                     lastMinuteLabel = t.m;
                     dial.setAttribute('aria-label', 'ساعت ۲۴ ساعته؛ ' + nextLine.textContent);
@@ -1166,6 +1399,7 @@
             }
 
             function showClosed() {
+                if (banned) return;
                 flowId++;
                 stopProgress();
                 clearFlowTimers();
@@ -1178,27 +1412,29 @@
                 loader.classList.add('is-closed');
                 document.body.classList.add('night');
                 closedBox.classList.remove('waking', 'almost');
-                $('closedTitle').textContent = 'سرور در حال استراحت است';
+                $('closedTitle').textContent = 'سرور خوابیده است';
                 openAtTs = Date.now() + Math.max(info.ms, 1000);
                 sleepStartTs = Date.now() - info.elapsed;
                 if (info.openMinute !== null) {
                     const hh = String(Math.floor(info.openMinute / 60)).padStart(2, '0');
                     const mm = String(info.openMinute % 60).padStart(2, '0');
-                    nextLine.innerHTML = 'باز می‌شود ' + (info.tomorrow ? 'فردا' : 'امروز') + ' ساعت <strong>' + faDigits(hh + ':' + mm) + '</strong> (به وقت ایران)';
+                    nextLine.innerHTML = 'باز می‌شود ' + (info.tomorrow ? 'فردا' : 'امروز') + ' ساعت <strong>' + faDigits(hh + ':' + mm) + '</strong>';
                 } else {
                     nextLine.textContent = '';
                 }
-                Array.from($('dialArcs').children).forEach(c => c.classList.toggle('next', info.openMinute !== null && +c.getAttribute('data-start') === info.openMinute));
+                Array.from($('dialStatic').querySelectorAll('.win')).forEach(c => c.classList.toggle('next', info.openMinute !== null && +c.getAttribute('data-start') === info.openMinute));
                 lastMinuteLabel = -1;
                 updateScene();
                 clearInterval(countdownTimer);
                 countdownTimer = setInterval(updateScene, 1000);
                 startCaptions();
+                startBoil();
             }
 
             function leaveClosed() {
                 clearInterval(countdownTimer);
                 clearInterval(capTimer);
+                clearInterval(boilTimer);
                 clearTimeout(wakeTimer);
                 loader.classList.remove('is-closed');
                 document.body.classList.remove('night');
@@ -1210,7 +1446,6 @@
             let revealed = false;
             let awaitingLoad = false;
             let activeBase = '';
-            let activeOrigin = '';
             let slowTimer = 0;
             let failTimer = 0;
             let settleTimer = 0;
@@ -1229,6 +1464,7 @@
             }
 
             function showGate() {
+                if (banned) return;
                 flowId++;
                 stopProgress();
                 clearFlowTimers();
@@ -1241,7 +1477,7 @@
             }
 
             function showError() {
-                if (revealed) return;
+                if (revealed || banned) return;
                 flowId++;
                 stopProgress();
                 clearFlowTimers();
@@ -1258,7 +1494,6 @@
                 entered = true;
                 awaitingLoad = true;
                 activeBase = base;
-                activeOrigin = new URL(base).origin;
                 finishProgress();
                 setStatus('ورود به بازی…');
                 clearTimeout(failTimer);
@@ -1279,7 +1514,7 @@
             });
 
             function reveal() {
-                if (revealed || !entered) return;
+                if (revealed || !entered || banned) return;
                 revealed = true;
                 clearTimeout(slowTimer); clearTimeout(failTimer); clearTimeout(settleTimer);
                 frame.classList.add('visible');
@@ -1287,8 +1522,10 @@
                 setTimeout(() => { if (revealed) loader.hidden = true; }, 800);
             }
 
+            // لینک کوتاه به یک آدرس دیگر ریدایرکت می‌شود، پس مبدأ پیام با آدرس اولیه فرق دارد؛
+            // پیام فقط وقتی پذیرفته می‌شود که از خودِ پنجره‌ی همین iframe آمده باشد.
             window.addEventListener('message', e => {
-                if (!activeOrigin || e.origin !== activeOrigin || e.source !== frame.contentWindow) return;
+                if (!frame.contentWindow || e.source !== frame.contentWindow) return;
                 const d = e.data;
                 const type = (d && typeof d === 'object') ? d.type : d;
                 if (type === 'game-ready') {
@@ -1330,7 +1567,7 @@
                 if (id !== flowId) return;
 
                 // سرور بیدار بود و سریع جواب داد → بدون انتظار؛ وگرنه صبر کوتاه برای بالا آمدن کامل
-                const warm = attempts === 1 && ep.rtt < CONFIG.WARM_RTT;
+                const warm = CONFIG.PROBE && attempts === 1 && ep.rtt < CONFIG.WARM_RTT;
                 if (!warm) {
                     await sleep(Math.max(0, CONFIG.COLD_START_WAIT - (Date.now() - t0)));
                     if (id !== flowId) return;
@@ -1338,7 +1575,9 @@
                 const rest = CONFIG.MIN_SHOW_MS - (Date.now() - t0);
                 if (rest > 0) { await sleep(rest); if (id !== flowId) return; }
 
-                if (!isOpenLocal()) { boot(); return; }     // وسط بارگذاری ساعت مجاز تمام شد
+                await Promise.race([ipDone, sleep(CONFIG.IP_WAIT_MS)]);   // نتیجه‌ی بررسی IP را کوتاه صبر کن
+                if (id !== flowId || banned) return;
+                if (!isOpenLocal()) { boot(); return; }                    // وسط بارگذاری ساعت مجاز تمام شد
                 enterGame(ep.base);
             }
 
@@ -1348,6 +1587,7 @@
             }
 
             function boot() {
+                if (banned) return;
                 if (!isOpenLocal()) {
                     resetFrame();
                     showClosed();
@@ -1362,7 +1602,7 @@
 
             // نگهبان ساعت: وقتی وسط بازی ساعت مجاز تمام شد، صحنه‌ی خواب نشان داده می‌شود
             setInterval(() => {
-                if (!revealed || isOpenLocal()) return;
+                if (banned || !revealed || isOpenLocal()) return;
                 resetFrame();
                 showClosed();
                 pingSleep();
