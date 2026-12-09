@@ -7,10 +7,28 @@
     <meta name="color-scheme" content="dark">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="google" content="notranslate">
-    <!-- لینک کوتاه B2n.ir به یک آدرس نهایی ریدایرکت می‌شود که از اینجا معلوم نیست؛ برای همین frame-src و connect-src همه‌ی https را مجاز کرده‌ام.
-         بعد از اینکه آدرس نهایی را فهمیدی می‌توانی https: را با همان آدرس عوض کنی تا سخت‌گیرانه‌تر شود. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.yektanet.ir; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: https:; connect-src https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
     <title>همکلاسی ها</title>
+    <script>
+        !function(e,t,n){
+            e.yektanetAnalyticsObject=n,
+            e[n]=e[n]||function(){e[n].q.push(arguments)},
+            e[n].q=e[n].q||[];
+            var a=t.getElementsByTagName("head")[0],
+                r=new Date,
+                c="https://cdn.yektanet.ir/superscript-v2/N7m5CChH/native-49688/yn_pub.js?v="
+                    +r.getFullYear().toString()+"0"+r.getMonth()+"0"+r.getDate()+"0"+r.getHours(),
+                s=t.createElement("link");
+            s.rel="preload",
+            s.as="script",
+            s.href=c,
+            a.appendChild(s);
+            var l=t.createElement("script");
+            l.async=!0,
+            l.src=c,
+            a.appendChild(l);
+        }(window,document,"yektanet");
+    </script>
     <style>
         :root {
             --bg: #0f1714;
@@ -476,6 +494,31 @@
             .bubble { transform: scale(0.8); }
             .rule, .tick-box, .segs i, .num, #nightVeil, .tick-box .box path, .btn-main, #rulesAccept { transition: none; }
         }
+
+        /* ───── تبلیغ پایین صفحه ───── */
+        #adSlot {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+            background: rgba(15, 23, 20, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0.5;
+            transition: opacity 0.4s ease;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+        #adSlot:hover { opacity: 0.9; }
+        #adSlot.hide { display: none; }
+        #adSlot iframe,
+        #adSlot img { max-width: 100%; }
+        #pos-article-text-124670 { width: 100%; display: flex; justify-content: center; }
     </style>
     <noscript><style>#loader { display: none; }</style></noscript>
 </head>
@@ -509,6 +552,10 @@
             </pattern>
         </defs>
     </svg>
+
+    <div id="adSlot" aria-hidden="true">
+        <div id="pos-article-text-124670"></div>
+    </div>
 
     <div id="blackout" aria-hidden="true"></div>
     <div id="nightVeil" aria-hidden="true">
@@ -873,6 +920,7 @@
             const rulesAccept = $('rulesAccept');
             const rulesProgress = $('rulesProgress');
             const acceptAll = $('acceptAll');
+            const adSlot = $('adSlot');
 
             const sleep = ms => new Promise(r => setTimeout(r, ms));
             const fmt = new Intl.NumberFormat('fa-IR');
@@ -1520,6 +1568,7 @@
                 frame.classList.add('visible');
                 loader.classList.add('leaving');
                 setTimeout(() => { if (revealed) loader.hidden = true; }, 800);
+                setTimeout(() => { if (adSlot) adSlot.classList.add('hide'); }, 2000);
             }
 
             // لینک کوتاه به یک آدرس دیگر ریدایرکت می‌شود، پس مبدأ پیام با آدرس اولیه فرق دارد؛
@@ -1641,10 +1690,12 @@
                 rulesOpener = document.activeElement;
                 rulesScreen.classList.remove('hidden');
                 rulesBody.scrollTop = 0;
+                if (adSlot) adSlot.classList.add('hide');
                 rulesClose.focus();
             }
             function closeRules() {
                 rulesScreen.classList.add('hidden');
+                if (adSlot) adSlot.classList.remove('hide');
                 if (rulesOpener && rulesOpener.focus && document.contains(rulesOpener)) rulesOpener.focus();
             }
             openRulesBtn.addEventListener('click', openRules);
@@ -1657,6 +1708,7 @@
                 if (rulesAccept.disabled) return;
                 writeAccepted();
                 rulesScreen.classList.add('hidden');
+                if (adSlot) adSlot.classList.remove('hide');
                 rulesGate.hidden = true;
                 loader.classList.remove('is-gate');
                 safeBoot();
