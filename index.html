@@ -8,7 +8,7 @@
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="google" content="notranslate">
     <!-- CSP اصلاح شده برای اجازه دادن به اسکریپت‌های یکتانت -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'unsafe-inline' https://cdn.yektanet.ir https://*.yektanet.ir https://*.yektanet.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://*.yektanet.ir https://*.yektanet.com; font-src https://fonts.gstatic.com https://*.yektanet.ir https://*.yektanet.com data:; img-src data: https:; connect-src https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; font-src https: data:; img-src data: https:; connect-src https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
     <title>همکلاسی ها</title>
     
     <!-- اسکریپت یکتانت دقیقاً طبق دستور -->
@@ -524,12 +524,17 @@
         .intro-slot.is-display { min-height: 250px; }   /* اندازه‌ی رایج بنر ۳۰۰×۲۵۰ */
         .intro-slot.is-card { min-height: 130px; }
         .intro-slot.is-native { min-height: 90px; }
-        /* جایگاهی که تبلیغی برایش نیامد جمع می‌شود تا روی «در حال بارگذاری» نماند (اگر بعداً پر شود دوباره باز می‌شود) */
-        .intro-slot.is-empty { min-height: 0; height: 0; padding: 0; margin-top: -10px; box-shadow: none; visibility: hidden; }
+        /* جایگاهی که تبلیغی برایش نیامد جمع می‌شود تا روی «در حال بارگذاری» نماند (اگر بعداً پر شود دوباره باز می‌شود).
+           عمداً ۱ پیکسل می‌ماند (نه display:none و نه visibility:hidden) تا یکتانت هنوز بتواند آن را ببیند و پر کند */
+        .intro-slot.is-empty { min-height: 0; height: 1px; padding: 0; margin-top: -10px; box-shadow: none; background: transparent; }
         #pos-article-display-124669,
-        #pos-article-display-card-124696 { width: 100%; max-width: 100%; display: flex; justify-content: center; align-items: center; }
+        #pos-article-display-124698,
+        #pos-article-display-card-124696 { width: 100%; max-width: 100%; display: block; }
+        #pos-article-display-124669,
+        #pos-article-display-124698 { text-align: center; }
         #pos-article-text-124670 { width: 100%; max-width: 100%; }
         #pos-article-display-124669:empty::before,
+        #pos-article-display-124698:empty::before,
         #pos-article-display-card-124696:empty::before,
         #pos-article-text-124670:empty::before { content: 'در حال بارگذاری…'; display: block; text-align: center; color: #6b7a72; font-size: 0.9rem; }
         .intro-slot iframe, .intro-slot img { max-width: 100%; }
@@ -540,7 +545,7 @@
         /* صفحه‌ی عریض (کامپیوتر): بنر و کارت کنار هم، تبلیغ متنی و نوار شمارش تمام‌عرض */
         @media (min-width: 860px) {
             .intro-wrap { width: min(100%, 860px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-            .intro-label, .intro-slot.is-native, .intro-foot { grid-column: 1 / -1; }
+            .intro-label, .intro-slot.is-card, .intro-slot.is-native, .intro-foot { grid-column: 1 / -1; }
             .intro-wrap.has-empty .intro-slot:not(.is-empty) { grid-column: 1 / -1; }
         }
     </style>
@@ -583,6 +588,9 @@
             <div class="intro-label">تبلیغات</div>
             <div class="intro-slot is-display">
                 <div id="pos-article-display-124669"></div>
+            </div>
+            <div class="intro-slot is-display">
+                <div id="pos-article-display-124698"></div>
             </div>
             <div class="intro-slot is-card">
                 <div id="pos-article-display-card-124696"></div>
@@ -996,6 +1004,31 @@
                     slots.forEach(sl => { if (!isFilled(sl)) sl.classList.add('is-empty'); });
                     syncWrap();
                 }, EMPTY_CHECK_MS);
+
+                // عیب‌یابی: فقط اگر آخر آدرس ?debug باشد یک کادر کوچک وضعیت هر جایگاه را نشان می‌دهد (با لمس بسته می‌شود)
+                if (/[?&#]debug/.test(location.href)) {
+                    const dbg = document.createElement('div');
+                    dbg.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147482999;background:rgba(0,0,0,.85);color:#fff;font:12px/1.8 Tahoma,sans-serif;padding:8px 10px;direction:rtl;text-align:right;white-space:pre-wrap;';
+                    dbg.addEventListener('click', () => dbg.remove());
+                    document.body.appendChild(dbg);
+                    const names = { 'pos-article-display-124669': 'بنر نمایشی ۱', 'pos-article-display-124698': 'بنر نمایشی ۲', 'pos-article-display-card-124696': 'کارت نمایشی', 'pos-article-text-124670': 'متنی' };
+                    let scriptState = 'در حال بررسی…';
+                    const ys = document.querySelector('script[src*="yn_pub.js"]');
+                    if (!ys) scriptState = 'تگ اسکریپت یکتانت ساخته نشده';
+                    else if (window.fetch) fetch(ys.src, { mode: 'no-cors' }).then(() => { scriptState = 'قابل دریافت است'; }).catch(() => { scriptState = 'دریافت نشد (تبلیغ‌بلاک/فیلتر/اینترنت؟)'; });
+                    const report = () => {
+                        const lines = ['(برای بستن لمس کن)  دامنه: ' + location.hostname, 'اسکریپت یکتانت: ' + scriptState];
+                        slots.forEach(sl => {
+                            const inner = sl.firstElementChild;
+                            if (!inner) return;
+                            const r = inner.getBoundingClientRect();
+                            lines.push((names[inner.id] || inner.id) + ': ' + (isFilled(sl) ? 'پر شد' : 'خالی') + ' | ' + Math.round(r.width) + '×' + Math.round(r.height));
+                        });
+                        dbg.textContent = lines.join('\n');
+                    };
+                    report();
+                    setInterval(report, 1000);
+                }
 
                 // بعد از محو شدن (انیمیشن CSS)، کل صفحه‌ی تبلیغ از نمایش حذف می‌شود
                 setTimeout(() => { screenEl.classList.add('gone'); }, SPLASH_MS + 700);
