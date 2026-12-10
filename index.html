@@ -512,25 +512,34 @@
         @keyframes intro-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
         #introScreen.gone { display: none; }
         /* margin:auto → روی صفحه‌ی بلند وسط‌چین می‌شود و روی صفحه‌ی کوتاه از بالا قابل اسکرول است */
-        .intro-wrap { margin: auto 0; width: min(100%, 420px); display: flex; flex-direction: column; gap: 12px; }
+        .intro-wrap { margin: auto 0; width: min(100%, 420px); display: flex; flex-direction: column; gap: 10px; }
         .intro-label { text-align: center; font-size: 0.85rem; font-weight: 700; opacity: 0.8; }
+        /* همه‌ی جایگاه‌ها یک قاب یکدست دارند: هم‌عرض، گوشه‌گرد، بدون بیرون‌زدگی */
         .intro-slot {
-            width: 100%; box-sizing: border-box; padding: 8px;
+            width: 100%; min-width: 0; box-sizing: border-box; padding: 8px;
             display: flex; align-items: center; justify-content: center;
             background: #fff; border-radius: 14px; overflow: hidden;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
         .intro-slot.is-display { min-height: 250px; }   /* اندازه‌ی رایج بنر ۳۰۰×۲۵۰ */
-        .intro-slot.is-native { min-height: 96px; }
-        #pos-article-display-124669 { width: 100%; display: flex; justify-content: center; align-items: center; }
-        #pos-article-text-124670 { width: 100%; }
+        .intro-slot.is-card { min-height: 130px; }
+        .intro-slot.is-native { min-height: 90px; }
+        #pos-article-display-124669,
+        #pos-article-display-card-124696 { width: 100%; max-width: 100%; display: flex; justify-content: center; align-items: center; }
+        #pos-article-text-124670 { width: 100%; max-width: 100%; }
         #pos-article-display-124669:empty::before,
+        #pos-article-display-card-124696:empty::before,
         #pos-article-text-124670:empty::before { content: 'در حال بارگذاری…'; display: block; text-align: center; color: #6b7a72; font-size: 0.9rem; }
         .intro-slot iframe, .intro-slot img { max-width: 100%; }
         .intro-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.85rem; }
         .intro-track { width: 100%; height: 4px; border-radius: 4px; background: rgba(241, 238, 226, 0.15); overflow: hidden; }
         .intro-bar { height: 100%; width: 100%; background: var(--chalk-soft); transform-origin: right; transform: scaleX(0); animation: intro-bar 6s linear forwards; }
         @keyframes intro-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        /* صفحه‌ی عریض (کامپیوتر): بنر و کارت کنار هم، تبلیغ متنی و نوار شمارش تمام‌عرض */
+        @media (min-width: 860px) {
+            .intro-wrap { width: min(100%, 860px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+            .intro-label, .intro-slot.is-native, .intro-foot { grid-column: 1 / -1; }
+        }
     </style>
     <noscript><style>#loader { display: none; }</style></noscript>
 </head>
@@ -571,6 +580,9 @@
             <div class="intro-label">تبلیغات</div>
             <div class="intro-slot is-display">
                 <div id="pos-article-display-124669"></div>
+            </div>
+            <div class="intro-slot is-card">
+                <div id="pos-article-display-card-124696"></div>
             </div>
             <div class="intro-slot is-native">
                 <div id="pos-article-text-124670"></div>
