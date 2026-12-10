@@ -499,7 +499,7 @@
             .rule, .tick-box, .segs i, .num, #nightVeil, .tick-box .box path, .btn-main, #rulesAccept { transition: none; }
         }
 
-        /* ───── صفحه‌ی تبلیغ ابتدایی: ۶ ثانیه نمایش، بعد خودکار محو و حذف می‌شود ───── */
+        /* ───── صفحه‌ی تبلیغ ابتدایی: ۱۰ ثانیه نمایش، بعد خودکار محو و حذف می‌شود ───── */
         #introScreen {
             position: fixed; inset: 0; z-index: 2147482000;
             display: flex; flex-direction: column; align-items: center;
@@ -507,7 +507,7 @@
             padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
             background: var(--bg);
             color: var(--chalk-soft);
-            animation: intro-out 0.6s ease 6s forwards;   /* اگر جاوااسکریپت هم کار نکند، بعد از ۶ ثانیه خودش محو می‌شود */
+            animation: intro-out 0.6s ease 10s forwards;   /* اگر جاوااسکریپت هم کار نکند، بعد از ۱۰ ثانیه خودش محو می‌شود */
         }
         @keyframes intro-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
         #introScreen.gone { display: none; }
@@ -524,6 +524,8 @@
         .intro-slot.is-display { min-height: 250px; }   /* اندازه‌ی رایج بنر ۳۰۰×۲۵۰ */
         .intro-slot.is-card { min-height: 130px; }
         .intro-slot.is-native { min-height: 90px; }
+        /* جایگاهی که تبلیغی برایش نیامد جمع می‌شود تا روی «در حال بارگذاری» نماند (اگر بعداً پر شود دوباره باز می‌شود) */
+        .intro-slot.is-empty { min-height: 0; height: 0; padding: 0; margin-top: -10px; box-shadow: none; visibility: hidden; }
         #pos-article-display-124669,
         #pos-article-display-card-124696 { width: 100%; max-width: 100%; display: flex; justify-content: center; align-items: center; }
         #pos-article-text-124670 { width: 100%; max-width: 100%; }
@@ -533,12 +535,13 @@
         .intro-slot iframe, .intro-slot img { max-width: 100%; }
         .intro-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.85rem; }
         .intro-track { width: 100%; height: 4px; border-radius: 4px; background: rgba(241, 238, 226, 0.15); overflow: hidden; }
-        .intro-bar { height: 100%; width: 100%; background: var(--chalk-soft); transform-origin: right; transform: scaleX(0); animation: intro-bar 6s linear forwards; }
+        .intro-bar { height: 100%; width: 100%; background: var(--chalk-soft); transform-origin: right; transform: scaleX(0); animation: intro-bar 10s linear forwards; }
         @keyframes intro-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         /* صفحه‌ی عریض (کامپیوتر): بنر و کارت کنار هم، تبلیغ متنی و نوار شمارش تمام‌عرض */
         @media (min-width: 860px) {
             .intro-wrap { width: min(100%, 860px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
             .intro-label, .intro-slot.is-native, .intro-foot { grid-column: 1 / -1; }
+            .intro-wrap.has-empty .intro-slot:not(.is-empty) { grid-column: 1 / -1; }
         }
     </style>
     <noscript><style>#loader { display: none; }</style></noscript>
@@ -574,7 +577,7 @@
         </defs>
     </svg>
 
-    <!-- صفحه‌ی تبلیغ ابتدایی (۶ ثانیه). نام‌ها عمداً بدون کلمه‌ی ad تا ادبلاک مسدود نکند -->
+    <!-- صفحه‌ی تبلیغ ابتدایی (۱۰ ثانیه). نام‌ها عمداً بدون کلمه‌ی ad تا ادبلاک مسدود نکند -->
     <div id="introScreen">
         <div class="intro-wrap">
             <div class="intro-label">تبلیغات</div>
@@ -589,7 +592,7 @@
             </div>
             <div class="intro-foot">
                 <div class="intro-track"><div class="intro-bar"></div></div>
-                <div>ادامه تا <span id="introCount">۶</span> ثانیه دیگر</div>
+                <div>ادامه تا <span id="introCount">۱۰</span> ثانیه دیگر</div>
             </div>
         </div>
     </div>
@@ -963,9 +966,10 @@
             const faDigits = s => String(s).replace(/\d/g, d => fmt.format(+d));
             const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-            /* ═══════════════ صفحه‌ی تبلیغ ابتدایی (۶ ثانیه، بعد غیب می‌شود) ═══════════════ */
+            /* ═══════════════ صفحه‌ی تبلیغ ابتدایی (۱۰ ثانیه، بعد غیب می‌شود) ═══════════════ */
             (function () {
-                const SPLASH_MS = 6000;
+                const SPLASH_MS = 10000;
+                const EMPTY_CHECK_MS = 5000;   // بعد از این مدت، جایگاه خالی جمع می‌شود
                 const screenEl = $('introScreen');
                 if (!screenEl) return;
                 const countEl = $('introCount');
@@ -975,6 +979,24 @@
                     if (countEl) countEl.textContent = faDigits(left);
                     if (left <= 0) clearInterval(tick);
                 }, 250);
+
+                // جایگاه‌هایی که تبلیغ نگرفته‌اند جمع می‌شوند؛ اگر بعداً تبلیغ آمد، دوباره باز می‌شوند
+                const wrapEl = screenEl.querySelector('.intro-wrap');
+                const slots = Array.from(screenEl.querySelectorAll('.intro-slot'));
+                const isFilled = sl => { const inner = sl.firstElementChild; return !!(inner && (inner.children.length || inner.textContent.trim())); };
+                const syncWrap = () => { if (wrapEl) wrapEl.classList.toggle('has-empty', slots.some(sl => sl.classList.contains('is-empty'))); };
+                slots.forEach(sl => {
+                    const inner = sl.firstElementChild;
+                    if (!inner || !window.MutationObserver) return;
+                    new MutationObserver(() => {
+                        if (isFilled(sl) && sl.classList.contains('is-empty')) { sl.classList.remove('is-empty'); syncWrap(); }
+                    }).observe(inner, { childList: true, subtree: true, characterData: true });
+                });
+                setTimeout(() => {
+                    slots.forEach(sl => { if (!isFilled(sl)) sl.classList.add('is-empty'); });
+                    syncWrap();
+                }, EMPTY_CHECK_MS);
+
                 // بعد از محو شدن (انیمیشن CSS)، کل صفحه‌ی تبلیغ از نمایش حذف می‌شود
                 setTimeout(() => { screenEl.classList.add('gone'); }, SPLASH_MS + 700);
             })();
