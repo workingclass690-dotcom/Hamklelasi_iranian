@@ -7,10 +7,32 @@
     <meta name="color-scheme" content="dark">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="google" content="notranslate">
-    <!-- لینک کوتاه B2n.ir به یک آدرس نهایی ریدایرکت می‌شود که از اینجا معلوم نیست؛ برای همین frame-src و connect-src همه‌ی https را مجاز کرده‌ام.
-         بعد از اینکه آدرس نهایی را فهمیدی می‌توانی https: را با همان آدرس عوض کنی تا سخت‌گیرانه‌تر شود. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
+    <!-- CSP اصلاح شده برای اجازه دادن به اسکریپت‌های یکتانت -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; font-src https: data:; img-src data: https:; connect-src https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
     <title>همکلاسی ها</title>
+    
+    <!-- اسکریپت یکتانت دقیقاً طبق دستور -->
+    <script>
+        !function(e,t,n){
+            e.yektanetAnalyticsObject=n,
+            e[n]=e[n]||function(){e[n].q.push(arguments)},
+            e[n].q=e[n].q||[];
+            var a=t.getElementsByTagName("head")[0],
+                r=new Date,
+                c="https://cdn.yektanet.ir/superscript-v2/N7m5CChH/native-49688/yn_pub.js?v="
+                    +r.getFullYear().toString()+"0"+r.getMonth()+"0"+r.getDate()+"0"+r.getHours(),
+                s=t.createElement("link");
+            s.rel="preload",
+            s.as="script",
+            s.href=c,
+            a.appendChild(s);
+            var l=t.createElement("script");
+            l.async=!0,
+            l.src=c,
+            a.appendChild(l);
+        }(window,document,"yektanet");
+    </script>
+
     <style>
         :root {
             --bg: #0f1714;
@@ -476,6 +498,77 @@
             .bubble { transform: scale(0.8); }
             .rule, .tick-box, .segs i, .num, #nightVeil, .tick-box .box path, .btn-main, #rulesAccept { transition: none; }
         }
+
+        /* ───── صفحه‌ی تبلیغ ابتدایی: ۱۰ ثانیه نمایش، بعد خودکار محو و حذف می‌شود ───── */
+        #introScreen {
+            position: fixed; inset: 0; z-index: 2147482000;
+            display: flex; flex-direction: column; align-items: center;
+            overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+            padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+            background: var(--bg);
+            color: var(--chalk-soft);
+            animation: intro-out 0.6s ease 10s forwards;   /* اگر جاوااسکریپت هم کار نکند، بعد از ۱۰ ثانیه خودش محو می‌شود */
+        }
+        @keyframes intro-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+        #introScreen.gone { display: none; }
+        /* margin:auto → روی صفحه‌ی بلند وسط‌چین می‌شود و روی صفحه‌ی کوتاه از بالا قابل اسکرول است */
+        .intro-wrap { margin: auto 0; width: min(100%, 420px); display: flex; flex-direction: column; gap: 10px; }
+        .intro-label { text-align: center; font-size: 0.85rem; font-weight: 700; opacity: 0.8; }
+        /* همه‌ی جایگاه‌ها یک قاب یکدست دارند: هم‌عرض، گوشه‌گرد، بدون بیرون‌زدگی */
+        .intro-slot {
+            width: 100%; min-width: 0; box-sizing: border-box; padding: 8px;
+            display: flex; align-items: center; justify-content: center;
+            background: #fff; border-radius: 14px; overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+        /* هر «صحنه» چند تبلیغ را روی هم می‌گذارد و فقط یکی (is-on) پیدا است؛ بقیه شفاف‌اند ولی سر جایشان می‌مانند تا یکتانت هنوز ببیندشان */
+        .intro-stage { display: grid; width: 100%; }
+        .intro-stage > .intro-slot { grid-area: 1 / 1; align-self: center; transition: opacity 0.35s ease; }
+        .intro-stage > .intro-slot:not(.is-on) { opacity: 0; pointer-events: none; }
+        #introScreen.is-sleep .intro-slot.sleep-off { display: none; }
+        #introScreen.is-sleep .intro-slot.is-sleep-slot { opacity: 1; pointer-events: auto; }
+        .intro-slot.is-display { min-height: 250px; }   /* اندازه‌ی رایج بنر ۳۰۰×۲۵۰ */
+        .intro-slot.is-card { min-height: 130px; }
+        .intro-slot.is-native { min-height: 90px; }
+        /* جایگاهی که تبلیغی برایش نیامد جمع می‌شود تا روی «در حال بارگذاری» نماند (اگر بعداً پر شود دوباره باز می‌شود).
+           عمداً ۱ پیکسل می‌ماند (نه display:none و نه visibility:hidden) تا یکتانت هنوز بتواند آن را ببیند و پر کند */
+        .intro-slot.is-empty { min-height: 0; height: 1px; padding: 0; margin-top: -10px; box-shadow: none; background: transparent; }
+        #pos-article-display-124669,
+        #pos-article-display-124698,
+        #pos-article-display-124711,
+        #pos-article-display-card-124696 { width: 100%; max-width: 100%; display: block; }
+        #pos-article-display-124669,
+        #pos-article-display-124698,
+        #pos-article-display-124711 { text-align: center; }
+        #pos-article-text-124670,
+        #pos-article-text-124704 { width: 100%; max-width: 100%; }
+        #pos-article-display-124669:empty::before,
+        #pos-article-display-124698:empty::before,
+        #pos-article-display-124711:empty::before,
+        #pos-article-display-card-124696:empty::before,
+        #pos-article-text-124670:empty::before,
+        #pos-article-text-124704:empty::before { content: 'در حال بارگذاری…'; display: block; text-align: center; color: #6b7a72; font-size: 0.9rem; }
+        .intro-slot iframe, .intro-slot img { max-width: 100%; }
+        /* حالت «سرور خواب است»: فقط جایگاه ویژه‌ی خودش و یک پیام کوتاه دیده می‌شود */
+        .intro-sleepmsg { display: none; text-align: center; font-size: 0.9rem; opacity: 0.9; }
+        #introScreen.is-sleep .intro-sleepmsg { display: block; }
+        #introScreen.is-sleep .intro-slot:not(.is-sleep-slot) { display: none; }
+        /* حالت کوچک مدت انتظار: یک قاب کم‌ارتفاع پایین صفحه، هر بار فقط یک تبلیغ، با دکمه‌ی بستن */
+        #introScreen.is-dock { inset: auto 0 0 0; height: auto; display: block; overflow: visible; background: transparent; pointer-events: none; z-index: 2147481000;
+            padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
+        #introScreen.is-dock .intro-wrap { margin: 0 auto; display: block; width: min(100%, 360px); position: relative; pointer-events: auto; }
+        #introScreen.is-dock .intro-label,
+        #introScreen.is-dock .intro-sleepmsg,
+        #introScreen.is-dock .intro-foot { display: none; }
+        #introScreen.is-dock .intro-slot { display: none; min-height: 0; max-height: 120px; opacity: 0.95; pointer-events: auto; }
+        #introScreen.is-dock .intro-slot.is-dock-active { display: flex; }
+        .intro-close { display: none; position: absolute; top: -12px; left: -4px; z-index: 2; width: 26px; height: 26px; padding: 0;
+            border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 17px; line-height: 26px; cursor: pointer; }
+        #introScreen.is-dock .intro-close { display: block; }
+        .intro-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.85rem; }
+        .intro-track { width: 100%; height: 4px; border-radius: 4px; background: rgba(241, 238, 226, 0.15); overflow: hidden; }
+        .intro-bar { height: 100%; width: 100%; background: var(--chalk-soft); transform-origin: right; transform: scaleX(0); animation: intro-bar 10s linear forwards; }
+        @keyframes intro-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     </style>
     <noscript><style>#loader { display: none; }</style></noscript>
 </head>
@@ -509,6 +602,43 @@
             </pattern>
         </defs>
     </svg>
+
+    <!-- صفحه‌ی تبلیغ ابتدایی (۱۰ ثانیه). نام‌ها عمداً بدون کلمه‌ی ad تا ادبلاک مسدود نکند -->
+    <div id="introScreen">
+        <div class="intro-wrap">
+            <button type="button" class="intro-close" aria-label="بستن تبلیغ">×</button>
+            <div class="intro-label">تبلیغات</div>
+            <div class="intro-sleepmsg">تا بیدار شدن سرور، این تبلیغ‌ها را ببین</div>
+            <!-- صحنه‌ی بزرگ: بنرها و کارت؛ هر ۳ ثانیه یکی نشان داده می‌شود -->
+            <div class="intro-stage is-big">
+                <div class="intro-slot is-display">
+                    <div id="pos-article-display-124669"></div>
+                </div>
+                <div class="intro-slot is-display">
+                    <div id="pos-article-display-124698"></div>
+                </div>
+                <div class="intro-slot is-card">
+                    <div id="pos-article-display-card-124696"></div>
+                </div>
+                <div class="intro-slot is-display is-sleep-slot">
+                    <div id="pos-article-display-124711"></div>
+                </div>
+            </div>
+            <!-- صحنه‌ی کوچک: دو تبلیغ متنی؛ هر ۳ ثانیه یکی. جایگاه‌های ۱۲۴۷۰۴ و ۱۲۴۷۱۱ بار دوم هم، با هم، وقتی سرور خواب است نشان داده می‌شوند -->
+            <div class="intro-stage is-small">
+                <div class="intro-slot is-native is-sleep-slot">
+                    <div id="pos-article-text-124704"></div>
+                </div>
+                <div class="intro-slot is-native">
+                    <div id="pos-article-text-124670"></div>
+                </div>
+            </div>
+            <div class="intro-foot">
+                <div class="intro-track"><div class="intro-bar"></div></div>
+                <div>ادامه تا <span id="introCount">۱۰</span> ثانیه دیگر</div>
+            </div>
+        </div>
+    </div>
 
     <div id="blackout" aria-hidden="true"></div>
     <div id="nightVeil" aria-hidden="true">
@@ -825,7 +955,7 @@
             /* ═══════════════ تنظیمات ═══════════════ */
             const CONFIG = Object.freeze({
                 // آدرس سرور بازی (لینک کوتاه). اگر آدرس دیگری هم داری اضافه کن؛ اولین آدرسی که جواب بدهد انتخاب می‌شود.
-                GAME_URLS: ['https://B2n.ir/Hankelasis'],
+                GAME_URLS: ['https://hamkelasi.gerdoo.app/'],
                 // true: قبل از باز کردن بازی، سرور با یک درخواست سبک بررسی می‌شود. اگر لینک کوتاه با درخواست‌های تکراری مشکل داشت false کن.
                 PROBE: true,
                 // اختیاری: آدرسی که در ساعت غیرمجاز یک درخواست «خوابیدن» به آن فرستاده می‌شود (خالی = غیرفعال).
@@ -878,6 +1008,177 @@
             const fmt = new Intl.NumberFormat('fa-IR');
             const faDigits = s => String(s).replace(/\d/g, d => fmt.format(+d));
             const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+            /* ═══════════════ صفحه‌ی تبلیغ ابتدایی (۱۰ ثانیه، بعد غیب می‌شود) ═══════════════ */
+            const introAds = (function () {
+                const SPLASH_MS = 10000;
+                const EMPTY_CHECK_MS = 5000;   // بعد از این مدت، جایگاه خالی جمع می‌شود
+                const screenEl = $('introScreen');
+                if (!screenEl) return { showSleepAd() {}, startDock() {} };
+                const countEl = $('introCount');
+                const t0 = Date.now();
+                const tick = setInterval(() => {
+                    const left = Math.max(0, Math.ceil((SPLASH_MS - (Date.now() - t0)) / 1000));
+                    if (countEl) countEl.textContent = faDigits(left);
+                    if (left <= 0) clearInterval(tick);
+                }, 250);
+
+                // جایگاه‌هایی که تبلیغ نگرفته‌اند جمع می‌شوند؛ اگر بعداً تبلیغ آمد، دوباره باز می‌شوند
+                const wrapEl = screenEl.querySelector('.intro-wrap');
+                const slots = Array.from(screenEl.querySelectorAll('.intro-slot'));
+                const isFilled = sl => { const inner = sl.firstElementChild; return !!(inner && (inner.children.length || inner.textContent.trim())); };
+                const syncWrap = () => { if (wrapEl) wrapEl.classList.toggle('has-empty', slots.some(sl => sl.classList.contains('is-empty'))); };
+                slots.forEach(sl => {
+                    const inner = sl.firstElementChild;
+                    if (!inner || !window.MutationObserver) return;
+                    new MutationObserver(() => {
+                        if (isFilled(sl) && sl.classList.contains('is-empty')) { sl.classList.remove('is-empty'); syncWrap(); }
+                    }).observe(inner, { childList: true, subtree: true, characterData: true });
+                });
+                setTimeout(() => {
+                    slots.forEach(sl => { if (!isFilled(sl)) sl.classList.add('is-empty'); });
+                    syncWrap();
+                }, EMPTY_CHECK_MS);
+
+                // عیب‌یابی: فقط اگر آخر آدرس ?debug باشد یک کادر کوچک وضعیت هر جایگاه را نشان می‌دهد (با لمس بسته می‌شود)
+                if (/[?&#]debug/.test(location.href)) {
+                    const dbg = document.createElement('div');
+                    dbg.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147482999;background:rgba(0,0,0,.85);color:#fff;font:12px/1.8 Tahoma,sans-serif;padding:8px 10px;direction:rtl;text-align:right;white-space:pre-wrap;';
+                    dbg.addEventListener('click', () => dbg.remove());
+                    document.body.appendChild(dbg);
+                    const names = { 'pos-article-display-124669': 'بنر نمایشی ۱', 'pos-article-display-124698': 'بنر نمایشی ۲', 'pos-article-display-card-124696': 'کارت نمایشی', 'pos-article-text-124670': 'متنی ۱', 'pos-article-text-124704': 'متنی ۲ (سرور خواب)', 'pos-article-display-124711': 'بنر نمایشی ۳ (سرور خواب)' };
+                    let scriptState = 'در حال بررسی…';
+                    const ys = document.querySelector('script[src*="yn_pub.js"]');
+                    if (!ys) scriptState = 'تگ اسکریپت یکتانت ساخته نشده';
+                    else if (window.fetch) fetch(ys.src, { mode: 'no-cors' }).then(() => { scriptState = 'قابل دریافت است'; }).catch(() => { scriptState = 'دریافت نشد (تبلیغ‌بلاک/فیلتر/اینترنت؟)'; });
+                    const report = () => {
+                        const lines = ['(برای بستن لمس کن)  دامنه: ' + location.hostname, 'اسکریپت یکتانت: ' + scriptState];
+                        slots.forEach(sl => {
+                            const inner = sl.firstElementChild;
+                            if (!inner) return;
+                            const r = inner.getBoundingClientRect();
+                            lines.push((names[inner.id] || inner.id) + ': ' + (isFilled(sl) ? 'پر شد' : 'خالی') + ' | ' + Math.round(r.width) + '×' + Math.round(r.height));
+                        });
+                        dbg.textContent = lines.join('\n');
+                    };
+                    report();
+                    setInterval(report, 1000);
+                }
+
+                /* ۱۰ ثانیه‌ی ابتدایی: هر ۳ ثانیه تبلیغ‌ها عوض می‌شوند (در هر صحنه یک تبلیغ، با محو نرم).
+                   فقط «کدام تبلیغِ از قبل پر‌شده دیده شود» عوض می‌شود؛ هیچ تبلیغی دوباره درخواست یا رفرش نمی‌شود. */
+                const ROTATE_MS = 3000;
+                const stages = Array.from(screenEl.querySelectorAll('.intro-stage'));
+                const stagePos = stages.map(() => -1);
+                function rotateIntro() {
+                    stages.forEach((st, k) => {
+                        const all = Array.from(st.children).filter(el => el.classList.contains('intro-slot'));
+                        const filled = all.filter(isFilled);
+                        const list = filled.length ? filled : all.slice(0, 1);
+                        stagePos[k] = (stagePos[k] + 1) % list.length;
+                        all.forEach(el => el.classList.toggle('is-on', el === list[stagePos[k]]));
+                    });
+                }
+                rotateIntro();
+                let introRot = setInterval(rotateIntro, ROTATE_MS);
+                // بعد از کلیک روی یک تبلیغ، تبلیغ‌های دیگر همان لحظه عوض می‌شوند و شمارش ۳ ثانیه از نو شروع می‌شود (بدون رفرش)
+                function advanceNow() {
+                    if (!introRot) return;
+                    clearInterval(introRot);
+                    rotateIntro();
+                    introRot = setInterval(rotateIntro, ROTATE_MS);
+                }
+                screenEl.addEventListener('click', e => {
+                    if (e.target && e.target.closest && e.target.closest('.intro-slot')) setTimeout(advanceNow, 300);
+                });
+                // تبلیغ‌های داخل iframe رویداد کلیک به صفحه نمی‌دهند؛ وقتی فوکوس وارد iframe شد، کلیک حساب می‌شود
+                window.addEventListener('blur', () => setTimeout(() => {
+                    const a = document.activeElement;
+                    if (a && a.tagName === 'IFRAME' && screenEl.contains(a)) advanceNow();
+                }, 0));
+
+                // بعد از محو شدن (انیمیشن CSS)، کل صفحه‌ی تبلیغ از نمایش حذف می‌شود
+                let introDone = false, sleepPending = false, sleepShown = false, sleepActive = false;
+                setTimeout(() => {
+                    clearInterval(introRot); introRot = 0;
+                    screenEl.classList.add('gone');
+                    introDone = true;
+                    if (sleepPending) { sleepPending = false; runSleepAd(); }
+                }, SPLASH_MS + 700);
+
+                /* بار دوم دیدن تبلیغ: وقتی سرور خواب است (ساعت بسته بودن بازی، یا بیدار شدن کند سرور) همان
+                   هر دو جایگاه ویژه با هم ۶ ثانیه خودکار نشان داده می‌شوند و بعد خودشان غیب می‌شوند. فقط نمایش است، نه هدایت به سایت تبلیغ‌دهنده. */
+                const SLEEP_AD_MS = 6000;                       // سریع‌تر از قبل (قبلاً ۱۰ ثانیه)
+                function runSleepAd() {
+                    const sleepSlots = Array.from(screenEl.querySelectorAll('.is-sleep-slot'));
+                    if (!sleepSlots.some(isFilled)) return;     // هیچ تبلیغی نیامده باشد، صفحه‌ی خالی نشان نمی‌دهیم
+                    sleepSlots.forEach(x => x.classList.toggle('sleep-off', !isFilled(x)));   // تبلیغِ نیامده نشان داده نمی‌شود
+                    closeDock();                                // اگر تبلیغ کوچک باز بود، اول بسته شود
+                    sleepActive = true;
+                    screenEl.classList.add('is-sleep');
+                    screenEl.classList.remove('gone');
+                    screenEl.style.animation = 'none';          // محو شدنِ دفعه‌ی اول را لغو می‌کند
+                    const barEl = screenEl.querySelector('.intro-bar');
+                    if (barEl) barEl.style.animationDuration = SLEEP_AD_MS + 'ms';   // نوار شمارش با مدت جدید هماهنگ شود
+                    const t1 = Date.now();
+                    const tk = setInterval(() => {
+                        const left = Math.max(0, Math.ceil((SLEEP_AD_MS - (Date.now() - t1)) / 1000));
+                        if (countEl) countEl.textContent = faDigits(left);
+                        if (left <= 0) clearInterval(tk);
+                    }, 250);
+                    setTimeout(() => { screenEl.classList.add('gone'); screenEl.classList.remove('is-sleep'); sleepSlots.forEach(x => x.classList.remove('sleep-off')); sleepActive = false; }, SLEEP_AD_MS);
+                }
+                function showSleepAd() {
+                    if (sleepShown) return;                      // در هر بار باز کردن صفحه فقط یک بار
+                    sleepShown = true;
+                    if (!introDone) { sleepPending = true; return; }   // صفحه‌ی ابتدایی هنوز در حال نمایش است؛ بعدش نشان بده
+                    runSleepAd();
+                }
+
+                /* تبلیغ کوچک مدت انتظار: اگر کاربر بعد از صفحه‌ی ابتدایی (۱۰ ثانیه) هنوز منتظر است (لودینگ یا سرور خواب)،
+                   یک قاب کم‌ارتفاع پایین صفحه باز می‌شود و هر ۳ ثانیه بین تبلیغ‌های کوتاهِ «از قبل پر شده» می‌چرخد.
+                   تبلیغ دوباره درخواست یا رفرش نمی‌شود؛ فقط نمایشِ همان تبلیغ‌های بارگذاری‌شده عوض می‌شود. با ورود به بازی خودکار بسته می‌شود. */
+                const DOCK_MS = 3000;
+                const DOCK_IDS = ['pos-article-text-124670', 'pos-article-text-124704', 'pos-article-display-card-124696'];   // بنرهای بلند عمداً نیستند
+                let dockOn = false, dockClosed = false, dockTimer = 0, dockCur = -1;
+                const dockList = () => slots.filter(sl => sl.firstElementChild && DOCK_IDS.indexOf(sl.firstElementChild.id) !== -1 && isFilled(sl));
+                function dockStep() {
+                    if (document.hidden) return;                // تب پنهان است؛ عوض نکن
+                    const list = dockList();
+                    if (!list.length) return;
+                    dockCur = (dockCur + 1) % list.length;
+                    slots.forEach(x => x.classList.toggle('is-dock-active', x === list[dockCur]));
+                }
+                function openDock() {
+                    if (dockOn || sleepActive || !dockList().length) return;
+                    dockOn = true;
+                    screenEl.classList.add('is-dock');
+                    screenEl.classList.remove('gone', 'is-sleep');
+                    screenEl.style.animation = 'none';
+                    dockCur = -1;
+                    dockStep();
+                    dockTimer = setInterval(dockStep, DOCK_MS);
+                }
+                function closeDock() {
+                    if (!dockOn) return;
+                    dockOn = false;
+                    clearInterval(dockTimer);
+                    screenEl.classList.remove('is-dock');
+                    screenEl.classList.add('gone');
+                    slots.forEach(x => x.classList.remove('is-dock-active'));
+                }
+                function startDock(isWaiting) {
+                    const closeBtn = screenEl.querySelector('.intro-close');
+                    if (closeBtn) closeBtn.addEventListener('click', () => { dockClosed = true; closeDock(); });
+                    setInterval(() => {
+                        if (dockClosed) return;
+                        const should = introDone && !sleepActive && isWaiting();
+                        if (should && !dockOn) openDock();
+                        else if (!should && dockOn) closeDock();
+                    }, 1000);
+                }
+                return { showSleepAd, startDock };
+            })();
 
             /* ═══════════════ دروازه محیط (ربات / فریم) ═══════════════ */
             const BOT_RE = /googlebot|bingbot|yandex(?:bot|images)|baiduspider|duckduckbot|slurp|applebot|gptbot|chatgpt|oai-searchbot|claudebot|claude-web|anthropic|perplexity|ccbot|bytespider|amazonbot|facebookexternalhit|twitterbot|linkedinbot|semrush|ahrefs|mj12bot|petalbot|headless|phantomjs|puppeteer|playwright|selenium|lighthouse|\b(?:bot|crawler|spider|scraper)\b|curl\/|wget\/|python|java\//i;
@@ -1429,6 +1730,7 @@
                 countdownTimer = setInterval(updateScene, 1000);
                 startCaptions();
                 startBoil();
+                introAds.showSleepAd();
             }
 
             function leaveClosed() {
@@ -1551,7 +1853,7 @@
                 setBar(0);
                 startProgress();
                 slowTimer = setTimeout(() => {
-                    if (id === flowId && !revealed) { slowShown = true; setStatus('سرور در حال بیدار شدن است؛ کمی صبر کنید…'); }
+                    if (id === flowId && !revealed) { slowShown = true; setStatus('سرور در حال بیدار شدن است؛ کمی صبر کنید…'); introAds.showSleepAd(); }
                 }, CONFIG.SLOW_HINT_MS);
 
                 const t0 = Date.now();
@@ -1669,6 +1971,12 @@
                 font.href = 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap';
                 document.head.appendChild(font);
             } catch (e) { /* ignore */ }
+
+            // تبلیغ کوچک مدت انتظار: فقط وقتی کاربر هنوز منتظر لودینگ/سرور خواب است (نه در قوانین، خطا، مسدودی یا داخل بازی)
+            introAds.startDock(() =>
+                !revealed && !banned && !loader.hidden &&
+                !loader.classList.contains('is-gate') && !loader.classList.contains('is-error') &&
+                rulesScreen.classList.contains('hidden') && $('blocked').hidden);
 
             safeBoot();
         })();
