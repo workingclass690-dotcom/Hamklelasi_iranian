@@ -12,6 +12,8 @@
     <title>همکلاسی ها</title>
     
     <!-- اسکریپت یکتانت دقیقاً طبق دستور -->
+    <link rel="preconnect" href="https://cdn.yektanet.ir" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.yektanet.ir">
     <script>
         !function(e,t,n){
             e.yektanetAnalyticsObject=n,
@@ -499,32 +501,49 @@
             .rule, .tick-box, .segs i, .num, #nightVeil, .tick-box .box path, .btn-main, #rulesAccept { transition: none; }
         }
 
-        /* ───── صفحه‌ی تبلیغ ابتدایی: ۱۰ ثانیه نمایش، بعد خودکار محو و حذف می‌شود ───── */
+        /* ───── صفحه‌ی تبلیغ ابتدایی: ۱۶ ثانیه نمایش، بعد خودکار محو و حذف می‌شود ───── */
         #introScreen {
             position: fixed; inset: 0; z-index: 2147482000;
             display: flex; flex-direction: column; align-items: center;
-            overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+            overflow-x: hidden; overflow-y: auto;             /* چیدمان طوری است که اسکرول لازم نمی‌شود؛ این فقط شبکه‌ی اطمینان است تا تبلیغ هیچ‌وقت بریده نشود */
+            transition: opacity 0.5s ease;
             padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
             background: var(--bg);
             color: var(--chalk-soft);
-            animation: intro-out 0.6s ease var(--intro-s, 10s) forwards;   /* اگر جاوااسکریپت هم کار نکند، بعد از ۱۰ ثانیه خودش محو می‌شود */
+            animation: intro-out 0.6s ease 14s forwards;   /* فقط شبکه‌ی اطمینان: اگر جاوااسکریپت کار نکند، بعد از ۱۴ ثانیه خودش محو می‌شود */
         }
         @keyframes intro-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
         #introScreen.gone { display: none; }
         /* margin:auto → روی صفحه‌ی بلند وسط‌چین می‌شود و روی صفحه‌ی کوتاه از بالا قابل اسکرول است */
-        .intro-wrap { margin: auto 0; width: min(100%, 420px); display: flex; flex-direction: column; gap: 10px; }
+        .intro-wrap { margin: auto 0; width: min(100%, 420px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+        /* موبایل: هر دو صحنه در «یک خانه» روی هم‌اند، پس هر لحظه فقط یک تبلیغ دیده می‌شود و صفحه اسکرول نمی‌خورد */
+        .intro-label { grid-row: 1; grid-column: 1 / -1; }
+        .intro-sleepmsg { grid-row: 2; grid-column: 1 / -1; }
+        .intro-stage { grid-row: 3; grid-column: 1; }
+        .intro-foot { grid-row: 4; grid-column: 1 / -1; }
+        #introScreen.is-sleep .intro-stage.is-small { grid-row: 4; }
+        #introScreen.is-sleep .intro-foot { grid-row: 5; }
+        /* کامپیوتر / صفحه‌ی بزرگ: بنرها و تبلیغ‌های کوچک کنار هم */
+        @media (min-width: 900px) and (min-height: 700px) {
+            .intro-wrap { width: min(100%, 900px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+            .intro-stage.is-big { grid-column: 1; }
+            .intro-stage.is-small { grid-column: 2; }
+            #introScreen.is-sleep .intro-stage.is-small { grid-row: 3; }
+            #introScreen.is-sleep .intro-foot { grid-row: 4; }
+        }
         .intro-label { text-align: center; font-size: 0.85rem; font-weight: 700; opacity: 0.8; }
         /* همه‌ی جایگاه‌ها یک قاب یکدست دارند: هم‌عرض، گوشه‌گرد، بدون بیرون‌زدگی */
         .intro-slot {
             width: 100%; min-width: 0; box-sizing: border-box; padding: 8px;
             display: flex; align-items: center; justify-content: center;
-            background: #fff; border-radius: 14px; overflow: hidden;
+            background: #fff; border-radius: 14px;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
         /* هر «صحنه» چند تبلیغ را روی هم می‌گذارد و فقط یکی (is-on) پیدا است؛ بقیه شفاف‌اند ولی سر جایشان می‌مانند تا یکتانت هنوز ببیندشان */
         .intro-stage { display: grid; width: 100%; }
         .intro-stage > .intro-slot { grid-area: 1 / 1; align-self: center; transition: opacity 0.35s ease; }
         .intro-stage > .intro-slot:not(.is-on) { opacity: 0; pointer-events: none; }
+        #introScreen.is-leaving { opacity: 0; pointer-events: none; }
         #introScreen.is-sleep .intro-slot.sleep-off { display: none; }
         #introScreen.is-sleep .intro-slot.is-sleep-slot { opacity: 1; pointer-events: auto; }
         .intro-slot.is-display { min-height: 250px; }   /* اندازه‌ی رایج بنر ۳۰۰×۲۵۰ */
@@ -563,14 +582,15 @@
         #introScreen.is-dock .intro-label,
         #introScreen.is-dock .intro-sleepmsg,
         #introScreen.is-dock .intro-foot { display: none; }
-        #introScreen.is-dock .intro-slot { display: none; min-height: 0; max-height: 120px; opacity: 0.95; pointer-events: auto; }
+        #introScreen.is-dock .intro-slot { display: none; min-height: 0; max-height: none; opacity: 1; pointer-events: auto; }
         #introScreen.is-dock .intro-slot.is-dock-active { display: flex; }
         .intro-close { display: none; position: absolute; top: -12px; left: -4px; z-index: 2; width: 26px; height: 26px; padding: 0;
             border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 17px; line-height: 26px; cursor: pointer; }
         #introScreen.is-dock .intro-close { display: block; }
         .intro-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.85rem; }
         .intro-track { width: 100%; height: 4px; border-radius: 4px; background: rgba(241, 238, 226, 0.15); overflow: hidden; }
-        .intro-bar { height: 100%; width: 100%; background: var(--chalk-soft); transform-origin: right; transform: scaleX(0); animation: intro-bar var(--intro-s, 10s) linear forwards; }
+        .intro-bar { height: 100%; width: 100%; background: var(--chalk-soft); transform-origin: right; transform: scaleX(0); }
+        #introScreen.is-counting .intro-bar { animation: intro-bar var(--intro-s, 5s) linear forwards; }
         @keyframes intro-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     </style>
     <noscript><style>#loader { display: none; }</style></noscript>
@@ -606,15 +626,15 @@
         </defs>
     </svg>
 
-    <!-- صفحه‌ی تبلیغ ابتدایی (۱۰ ثانیه). نام‌ها عمداً بدون کلمه‌ی ad تا ادبلاک مسدود نکند -->
+    <!-- صفحه‌ی تبلیغ ابتدایی (بعد از بارگذاری تبلیغ ۵ ثانیه). نام‌ها عمداً بدون کلمه‌ی ad تا ادبلاک مسدود نکند -->
     <div id="introScreen">
         <div class="intro-wrap">
             <button type="button" class="intro-close" aria-label="بستن تبلیغ">×</button>
             <div class="intro-label">تبلیغات</div>
             <div class="intro-sleepmsg">تا بیدار شدن سرور، این تبلیغ‌ها را ببین</div>
-            <!-- صحنه‌ی بزرگ: شش بنر؛ هر ۳ ثانیه یکی نشان داده می‌شود -->
+            <!-- صحنه‌ی بزرگ: شش بنر؛ هر ۵ ثانیه یکی (روی موبایل با صحنه‌ی کوچک یک گروه می‌شوند و هر لحظه فقط یک تبلیغ دیده می‌شود) -->
             <div class="intro-stage is-big">
-                <div class="intro-slot is-display">
+                <div class="intro-slot is-display is-on">
                     <div id="pos-article-display-124669"></div>
                 </div>
                 <div class="intro-slot is-display">
@@ -633,9 +653,9 @@
                     <div class="yn-bnr" id="ynpos-21997"></div>
                 </div>
             </div>
-            <!-- صحنه‌ی کوچک: دو تبلیغ متنی و کارت؛ هر ۳ ثانیه یکی. جایگاه‌های ۱۲۴۷۰۴ و ۱۲۴۷۱۱ بار دوم هم، با هم، وقتی سرور خواب است نشان داده می‌شوند -->
+            <!-- صحنه‌ی کوچک: دو تبلیغ متنی و کارت؛ هر ۵ ثانیه یکی. جایگاه‌های ۱۲۴۷۰۴ و ۱۲۴۷۱۱ بار دوم هم، با هم، وقتی سرور خواب است نشان داده می‌شوند -->
             <div class="intro-stage is-small">
-                <div class="intro-slot is-native is-sleep-slot">
+                <div class="intro-slot is-native is-sleep-slot is-on">
                     <div id="pos-article-text-124704"></div>
                 </div>
                 <div class="intro-slot is-native">
@@ -647,7 +667,7 @@
             </div>
             <div class="intro-foot">
                 <div class="intro-track"><div class="intro-bar"></div></div>
-                <div>ادامه تا <span id="introCount">۱۰</span> ثانیه دیگر</div>
+                <div id="introHint">در حال بارگذاری تبلیغ…</div>
             </div>
         </div>
     </div>
@@ -1021,20 +1041,17 @@
             const faDigits = s => String(s).replace(/\d/g, d => fmt.format(+d));
             const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-            /* ═══════════════ صفحه‌ی تبلیغ ابتدایی (۱۰ ثانیه، بعد غیب می‌شود) ═══════════════ */
+            /* ═══════════════ صفحه‌ی تبلیغ ابتدایی: تا تبلیغ بارگذاری نشده شمارش شروع نمی‌شود؛ بعد از بارگذاری ۵ ثانیه دیده می‌شود ═══════════════ */
             const introAds = (function () {
-                const SPLASH_MS = 10000;   // مدت صفحه‌ی تبلیغ ابتدایی؛ فقط همین عدد را عوض کن (مثلاً ۱۲۰۰۰ برای ۱۲ ثانیه)
-                document.documentElement.style.setProperty('--intro-s', (SPLASH_MS / 1000) + 's');
-                const EMPTY_CHECK_MS = 5000;   // بعد از این مدت، جایگاه خالی جمع می‌شود
+                const INTRO_DWELL_MS = 5000;      // بعد از بارگذاریِ تبلیغ، این‌قدر نمایش داده می‌شود (شمارش فقط بعد از بارگذاری شروع می‌شود)
+                const INTRO_MAX_WAIT_MS = 8000;   // اگر در این مدت هیچ تبلیغی بارگذاری نشد (تبلیغ‌بلاک / تبلیغِ خالی)، بیشتر منتظر نمی‌مانیم تا بازی قفل نشود
+                const ROTATE_MS = 5000;           // هر تبلیغ از لحظه‌ای که واقعاً دیده شد دست‌کم این‌قدر می‌ماند، بعد نوبتِ تبلیغِ بعدی
+                const EMPTY_CHECK_MS = 5000;      // بعد از این مدت، جایگاه خالی جمع می‌شود
                 const screenEl = $('introScreen');
                 if (!screenEl) return { showSleepAd() {}, startDock() {} };
-                const countEl = $('introCount');
-                const t0 = Date.now();
-                const tick = setInterval(() => {
-                    const left = Math.max(0, Math.ceil((SPLASH_MS - (Date.now() - t0)) / 1000));
-                    if (countEl) countEl.textContent = faDigits(left);
-                    if (left <= 0) clearInterval(tick);
-                }, 250);
+                document.documentElement.style.setProperty('--intro-s', (INTRO_DWELL_MS / 1000) + 's');
+                const hintEl = $('introHint');
+                const setHint = left => { if (hintEl) hintEl.textContent = 'ادامه تا ' + faDigits(left) + ' ثانیه دیگر'; };
 
                 // جایگاه‌هایی که تبلیغ نگرفته‌اند جمع می‌شوند؛ اگر بعداً تبلیغ آمد، دوباره باز می‌شوند
                 const wrapEl = screenEl.querySelector('.intro-wrap');
@@ -1078,70 +1095,97 @@
                     setInterval(report, 1000);
                 }
 
-                /* ۱۰ ثانیه‌ی ابتدایی: هر ۳ ثانیه تبلیغ‌ها عوض می‌شوند (در هر صحنه یک تبلیغ، با محو نرم).
-                   فقط «کدام تبلیغِ از قبل پر‌شده دیده شود» عوض می‌شود؛ هیچ تبلیغی دوباره درخواست یا رفرش نمی‌شود. */
-                const ROTATE_MS = 3000;
+                /* چرخش تبلیغ‌ها: فقط تبلیغ‌های بارگذاری‌شده نشان داده می‌شوند و هر کدام از لحظه‌ی دیده شدن ROTATE_MS می‌ماند.
+                   فقط «کدام تبلیغِ از قبل پر‌شده دیده شود» عوض می‌شود؛ هیچ تبلیغی دوباره درخواست یا رفرش نمی‌شود.
+                   موبایل / صفحه‌ی کوچک: همه‌ی تبلیغ‌ها یک گروه‌اند و هر لحظه فقط یکی دیده می‌شود (بدون اسکرول).
+                   کامپیوتر / صفحه‌ی بزرگ: دو گروه (بنرها | تبلیغ‌های کوچک) کنار هم، هر گروه جدا می‌چرخد. */
+                const mqDual = window.matchMedia ? window.matchMedia('(min-width: 900px) and (min-height: 700px)') : { matches: false };
                 const stages = Array.from(screenEl.querySelectorAll('.intro-stage'));
                 const slotsOf = st => Array.from(st.children).filter(el => el.classList.contains('intro-slot'));
-                // شروع تصادفی: هر بازدیدکننده از تبلیغ دیگری شروع می‌کند تا همه‌ی بنرها (نه فقط اولی‌ها) نمایش بگیرند
-                const stagePos = stages.map(st => Math.floor(Math.random() * slotsOf(st).length));
-                function rotateIntro(initial) {
-                    stages.forEach((st, k) => {
-                        const all = slotsOf(st);
-                        if (!initial) {                          // به نزدیک‌ترین تبلیغِ پر‌شده‌ی بعدی برو؛ اگر هیچ‌کدام پر نیست همان‌جا بمان
-                            for (let step = 1; step <= all.length; step++) {
-                                const j = (stagePos[k] + step) % all.length;
-                                if (isFilled(all[j])) { stagePos[k] = j; break; }
-                            }
-                        }
-                        all.forEach((el, i) => el.classList.toggle('is-on', i === stagePos[k]));
+                let groups = [], stagePos = [], shownAt = [];       // shownAt: لحظه‌ای که تبلیغِ «بارگذاری‌شده» واقعاً دیده شد (۰ = هنوز بارگذاری نشده)
+                function showSlot(k, j) {
+                    stagePos[k] = j;
+                    shownAt[k] = isFilled(groups[k][j]) ? Date.now() : 0;
+                    groups[k].forEach((el, i) => el.classList.toggle('is-on', i === j));
+                }
+                function buildGroups() {
+                    const per = stages.map(slotsOf);
+                    groups = mqDual.matches ? per : [[].concat.apply([], per)];
+                    stagePos = groups.map(g => Math.floor(Math.random() * g.length));   // شروع تصادفی تا همه‌ی تبلیغ‌ها نوبت بگیرند
+                    shownAt = groups.map(() => 0);
+                    slots.forEach(el => el.classList.remove('is-on'));
+                    groups.forEach((g, k) => showSlot(k, stagePos[k]));
+                }
+                // نزدیک‌ترین تبلیغِ پر‌شده بعد از جای فعلی (خودِ فعلی آخرین گزینه است)؛ اگر هیچ‌کدام پر نیست: ‎-۱
+                function nextFilled(k) {
+                    const all = groups[k];
+                    for (let step = 1; step <= all.length; step++) {
+                        const j = (stagePos[k] + step) % all.length;
+                        if (isFilled(all[j])) return j;
+                    }
+                    return -1;
+                }
+                // هر ۰٫۲۵ ثانیه:
+                //  ۱) اگر تبلیغِ نمایش‌داده‌شده هنوز بارگذاری نشده و تبلیغِ آماده‌ی دیگری هست، همان لحظه به آن می‌رود
+                //  ۲) تبلیغ‌ی که بارگذاری شده ROTATE_MS کامل می‌ماند؛ نوبتِ بعدی فقط به تبلیغِ «بارگذاری‌شده» می‌رسد (منتظر بارگذاری می‌ماند)
+                function tickIntro(force) {
+                    groups.forEach((g, k) => {
+                        const cur = g[stagePos[k]];
+                        const j = nextFilled(k);
+                        if (!isFilled(cur)) { if (j !== -1) showSlot(k, j); return; }
+                        if (!shownAt[k]) shownAt[k] = Date.now();          // همین الان بارگذاری شد: شمارش ROTATE_MS از اینجا شروع می‌شود
+                        if (j === -1 || j === stagePos[k]) return;
+                        if (force || Date.now() - shownAt[k] >= ROTATE_MS) showSlot(k, j);
                     });
                 }
-                rotateIntro(true);
-                let introRot = setInterval(rotateIntro, ROTATE_MS);
-                // بعد از کلیک روی یک تبلیغ، تبلیغ‌های دیگر همان لحظه عوض می‌شوند و شمارش ۳ ثانیه از نو شروع می‌شود (بدون رفرش)
-                function advanceNow() {
-                    if (!introRot) return;
-                    clearInterval(introRot);
-                    rotateIntro();
-                    introRot = setInterval(rotateIntro, ROTATE_MS);
-                }
-                screenEl.addEventListener('click', e => {
-                    if (e.target && e.target.closest && e.target.closest('.intro-slot')) setTimeout(advanceNow, 300);
-                });
-                // تبلیغ‌های داخل iframe رویداد کلیک به صفحه نمی‌دهند؛ وقتی فوکوس وارد iframe شد، کلیک حساب می‌شود
-                window.addEventListener('blur', () => setTimeout(() => {
-                    const a = document.activeElement;
-                    if (a && a.tagName === 'IFRAME' && screenEl.contains(a)) advanceNow();
-                }, 0));
+                buildGroups();
+                if (mqDual.addEventListener) mqDual.addEventListener('change', buildGroups);
+                else if (mqDual.addListener) mqDual.addListener(buildGroups);
+                let introRot = setInterval(tickIntro, 250);
 
-                // بعد از محو شدن (انیمیشن CSS)، کل صفحه‌ی تبلیغ از نمایش حذف می‌شود
-                let introDone = false, sleepPending = false, sleepShown = false, sleepActive = false;
-                setTimeout(() => {
+                /* پایان صفحه‌ی ابتدایی: تا هیچ تبلیغی بارگذاری نشده نه شمارش شروع می‌شود و نه صفحه عوض می‌شود
+                   (حداکثر INTRO_MAX_WAIT_MS). بعد از اولین تبلیغِ بارگذاری‌شده INTRO_DWELL_MS ثانیه دیده می‌شود و بعد محو می‌شود. */
+                let loadedAt = 0, introDone = false, sleepPending = false, sleepShown = false, sleepActive = false;
+                const introStart = Date.now();
+                function finishIntro() {
                     clearInterval(introRot); introRot = 0;
-                    screenEl.classList.add('gone');
-                    introDone = true;
-                    if (sleepPending) { sleepPending = false; runSleepAd(); }
-                }, SPLASH_MS + 700);
+                    clearInterval(introTick);
+                    screenEl.classList.add('is-leaving');        // محو نرم
+                    setTimeout(() => {
+                        screenEl.classList.add('gone');
+                        introDone = true;
+                        if (sleepPending) { sleepPending = false; runSleepAd(); }
+                    }, 600);
+                }
+                const introTick = setInterval(() => {
+                    const t = Date.now();
+                    if (!loadedAt) {
+                        if (slots.some(isFilled)) { loadedAt = t; screenEl.classList.add('is-counting'); }
+                        else { if (t - introStart >= INTRO_MAX_WAIT_MS) finishIntro(); return; }
+                    }
+                    setHint(Math.max(0, Math.ceil((INTRO_DWELL_MS - (t - loadedAt)) / 1000)));
+                    if (t - loadedAt >= INTRO_DWELL_MS) finishIntro();
+                }, 250);
 
                 /* بار دوم دیدن تبلیغ: وقتی سرور خواب است (ساعت بسته بودن بازی، یا بیدار شدن کند سرور) همان
-                   هر دو جایگاه ویژه با هم ۶ ثانیه خودکار نشان داده می‌شوند و بعد خودشان غیب می‌شوند. فقط نمایش است، نه هدایت به سایت تبلیغ‌دهنده. */
-                const SLEEP_AD_MS = 6000;                       // سریع‌تر از قبل (قبلاً ۱۰ ثانیه)
+                   هر دو جایگاه ویژه با هم ۱۰ ثانیه خودکار نشان داده می‌شوند و بعد خودشان غیب می‌شوند. فقط نمایش است، نه هدایت به سایت تبلیغ‌دهنده. */
+                const SLEEP_AD_MS = 10000;                      // مدت نمایش صفحه‌ی «سرور خواب است»
                 function runSleepAd() {
                     const sleepSlots = Array.from(screenEl.querySelectorAll('.is-sleep-slot'));
                     if (!sleepSlots.some(isFilled)) return;     // هیچ تبلیغی نیامده باشد، صفحه‌ی خالی نشان نمی‌دهیم
                     sleepSlots.forEach(x => x.classList.toggle('sleep-off', !isFilled(x)));   // تبلیغِ نیامده نشان داده نمی‌شود
                     closeDock();                                // اگر تبلیغ کوچک باز بود، اول بسته شود
                     sleepActive = true;
-                    screenEl.classList.add('is-sleep');
-                    screenEl.classList.remove('gone');
+                    screenEl.classList.add('is-sleep', 'is-counting');
+                    screenEl.classList.remove('gone', 'is-leaving');
                     screenEl.style.animation = 'none';          // محو شدنِ دفعه‌ی اول را لغو می‌کند
                     const barEl = screenEl.querySelector('.intro-bar');
                     if (barEl) barEl.style.animationDuration = SLEEP_AD_MS + 'ms';   // نوار شمارش با مدت جدید هماهنگ شود
                     const t1 = Date.now();
+                    setHint(Math.ceil(SLEEP_AD_MS / 1000));
                     const tk = setInterval(() => {
                         const left = Math.max(0, Math.ceil((SLEEP_AD_MS - (Date.now() - t1)) / 1000));
-                        if (countEl) countEl.textContent = faDigits(left);
+                        setHint(left);
                         if (left <= 0) clearInterval(tk);
                     }, 250);
                     setTimeout(() => { screenEl.classList.add('gone'); screenEl.classList.remove('is-sleep'); sleepSlots.forEach(x => x.classList.remove('sleep-off')); sleepActive = false; }, SLEEP_AD_MS);
@@ -1153,10 +1197,10 @@
                     runSleepAd();
                 }
 
-                /* تبلیغ کوچک مدت انتظار: اگر کاربر بعد از صفحه‌ی ابتدایی (۱۰ ثانیه) هنوز منتظر است (لودینگ یا سرور خواب)،
-                   یک قاب کم‌ارتفاع پایین صفحه باز می‌شود و هر ۳ ثانیه بین تبلیغ‌های کوتاهِ «از قبل پر شده» می‌چرخد.
+                /* تبلیغ کوچک مدت انتظار: اگر کاربر بعد از صفحه‌ی ابتدایی هنوز منتظر است (لودینگ یا سرور خواب)،
+                   یک قاب کم‌ارتفاع پایین صفحه باز می‌شود و هر ۵ ثانیه بین تبلیغ‌های کوتاهِ «از قبل پر شده» می‌چرخد (فقط به تبلیغِ بارگذاری‌شده می‌رود).
                    تبلیغ دوباره درخواست یا رفرش نمی‌شود؛ فقط نمایشِ همان تبلیغ‌های بارگذاری‌شده عوض می‌شود. با ورود به بازی خودکار بسته می‌شود. */
-                const DOCK_MS = 3000;
+                const DOCK_MS = 5000;
                 const DOCK_IDS = ['pos-article-text-124670', 'pos-article-text-124704', 'pos-article-display-card-124696'];   // بنرهای بلند عمداً نیستند
                 let dockOn = false, dockClosed = false, dockTimer = 0, dockCur = -1;
                 const dockList = () => slots.filter(sl => sl.firstElementChild && DOCK_IDS.indexOf(sl.firstElementChild.id) !== -1 && isFilled(sl));
@@ -1171,7 +1215,7 @@
                     if (dockOn || sleepActive || !dockList().length) return;
                     dockOn = true;
                     screenEl.classList.add('is-dock');
-                    screenEl.classList.remove('gone', 'is-sleep');
+                    screenEl.classList.remove('gone', 'is-sleep', 'is-leaving');
                     screenEl.style.animation = 'none';
                     dockCur = -1;
                     dockStep();
