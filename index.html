@@ -53,7 +53,7 @@
             margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
             background-color: var(--bg);
             font-family: 'Vazirmatn', Tahoma, sans-serif;
-            display: flex; align-items: center; justify-content: center;
+            display: flex; flex-direction: column; align-items: stretch; justify-content: center;
             user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
             -webkit-user-drag: none; -webkit-tap-highlight-color: transparent;
             touch-action: manipulation; overscroll-behavior: none;
@@ -79,6 +79,7 @@
 
         /* ───── تخته‌سیاه (کارت اصلی) ───── */
         #loader {
+            align-self: center;
             --padx: 28px;
             position: relative; z-index: 10;
             width: min(88vw, 350px);
@@ -195,10 +196,11 @@
         .tray .eraser { bottom: 11px; left: 30px; width: 38px; height: 14px; border-radius: 3px 4px 2px 3px; background: linear-gradient(#5b6b73 0 62%, #c9b27a 62%); transform: rotate(2deg); }
 
         #gameFrame {
-            position: fixed; inset: 0; width: 100%; height: 100%; border: none;
-            opacity: 0; pointer-events: none; transition: opacity 0.7s ease; z-index: 5;
+            position: relative; flex: 1 1 0; min-height: 0; width: 100%; height: auto;
+            border: none; display: none; opacity: 0; pointer-events: none;
+            transition: opacity 0.7s ease; z-index: 5;
         }
-        #gameFrame.visible { opacity: 1; pointer-events: auto; }
+        #gameFrame.visible { display: block; opacity: 1; pointer-events: auto; }
 
         #blackout { position: fixed; inset: 0; background: #000; z-index: 2147483000; display: none; }
         #blackout.active { display: block; }
@@ -501,20 +503,50 @@
             .rule, .tick-box, .segs i, .num, #nightVeil, .tick-box .box path, .btn-main, #rulesAccept { transition: none; }
         }
 
-        /* تنها جایگاه تبلیغ: بنر ثابت پایین صفحه؛ بدون چرخش، رفرش یا مخفی‌سازی خودکار */
-        #introScreen {
-            position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147481000;
-            display: flex; justify-content: center; align-items: flex-end;
-            width: 100%; box-sizing: border-box;
-            padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
-            background: transparent; pointer-events: none;
+
+        /* تنها جایگاه مجاز تبلیغ: یک بنر کوچک ثابت در پایین صفحه */
+        /* جایگاه تا زمان دریافت محتوای واقعی تبلیغ کاملاً مخفی است */
+        #ynpos-21994:not(.yn-ad-ready) {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
         }
-        .intro-wrap { width: min(320px, 100%); min-width: 0; margin: 0 auto; padding: 0; display: block; background: transparent; pointer-events: auto; }
-        .intro-stage, .intro-slot { display: block; width: 100%; min-width: 0; margin: 0; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
-        .intro-slot:not(.is-on) { display: none !important; }
-        .intro-slot.is-display { min-height: 50px; }
-        .intro-slot iframe, .intro-slot img { display: block; max-width: 100% !important; margin-inline: auto; }
-        .yn-bnr { display: block; width: 100%; max-width: 320px; min-height: 50px; margin: 0 auto; text-align: center; }
+        #ynpos-21994.yn-ad-ready {
+            visibility: visible !important;
+        }
+        #ynpos-21994 {
+            position: fixed !important;
+            left: 50% !important;
+            bottom: max(4px, env(safe-area-inset-bottom)) !important;
+            transform: translateX(-50%) !important;
+            z-index: 2147482000 !important;
+            display: block !important;
+            width: min(320px, calc(100vw - 12px)) !important;
+            max-width: min(320px, calc(100vw - 12px)) !important;
+            height: 100px !important;
+            max-height: 100px !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+        }
+        #ynpos-21994 iframe,
+        #ynpos-21994 > iframe,
+        #ynpos-21994 > * {
+            width: 100% !important;
+            max-width: 100% !important;
+            max-height: 100px !important;
+        }
+
+    
+        /* زمان‌بندی نمایش بنر بر اساس ساعت رسمی ایران */
+        html.ad-hours-closed #ynpos-21994 {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
     </style>
     <noscript><style>#loader { display: none; }</style></noscript>
 </head>
@@ -548,17 +580,6 @@
             </pattern>
         </defs>
     </svg>
-
-    <!-- تنها جایگاه بنری؛ در پایین صفحه و در تمام مراحل بازی ثابت می‌ماند -->
-    <div id="introScreen">
-        <div class="intro-wrap">
-            <div class="intro-stage is-big">
-                <div class="intro-slot is-display is-on">
-                    <div class="yn-bnr" id="ynpos-21994"></div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <div id="blackout" aria-hidden="true"></div>
     <div id="nightVeil" aria-hidden="true">
@@ -868,6 +889,12 @@
             sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox allow-orientation-lock allow-presentation allow-storage-access-by-user-activation"
             allow="autoplay; fullscreen; microphone; clipboard-write; encrypted-media"></iframe>
 
+    <!-- جایگاه جایگزین یکتانت؛ شناور در پایین صفحه -->
+    <div class="yn-bnr" id="ynpos-21994"></div>
+
+
+
+
     <script>
         (function () {
             'use strict';
@@ -876,31 +903,31 @@
             const CONFIG = Object.freeze({
                 // آدرس سرور بازی (لینک کوتاه). اگر آدرس دیگری هم داری اضافه کن؛ اولین آدرسی که جواب بدهد انتخاب می‌شود.
                 GAME_URLS: ['https://hamkelasi.gerdoo.app/'],
-                // بررسی جداگانه‌ی سرور غیرفعال است؛ بعضی مرورگرها درخواست no-cors را معطل نگه می‌دارند و لودر روی ۹۲٪ می‌ماند. خود iframe مستقیماً بارگذاری می‌شود و مهلت LOAD_TIMEOUT خطا را مدیریت می‌کند.
+                // true: قبل از باز کردن بازی، سرور با یک درخواست سبک بررسی می‌شود. اگر لینک کوتاه با درخواست‌های تکراری مشکل داشت false کن.
                 PROBE: false,
                 // اختیاری: آدرسی که در ساعت غیرمجاز یک درخواست «خوابیدن» به آن فرستاده می‌شود (خالی = غیرفعال).
                 // سمت سرور حتماً باید خودش ساعت را بررسی کند؛ این درخواست رمز ندارد و هر کسی می‌تواند آن را بفرستد.
                 SLEEP_REQUEST_URL: '',
                 TIMEZONE: 'Asia/Tehran',
-                SCHEDULE: [['09:00', '11:00'], ['18:00', '23:00']],   // ساعت‌های مجاز به وقت ایران
+                SCHEDULE: [['09:00', '12:00'], ['18:00', '24:00']],   // سرور از ۹ تا ۱۲ و ۱۸ تا ۲۴ به وقت ایران فعال است
                 // بن IPهای مشکوک (بدون ذخیره‌ی چیزی؛ اگر سرویس‌ها جواب ندهند، کاربر بلاک نمی‌شود)
                 IP_CHECK: true,
                 IP_BLOCK: Object.freeze({ vpn: true, proxy: true, tor: true, hosting: true }),
                 IP_MAX_RISK: 80,
                 IP_CHECK_TIMEOUT: 5000,
-                IP_WAIT_MS: 2500,
+                IP_WAIT_MS: 300,
                 RULES_VERSION: 3,
                 RULES_KEY: 'hk_rules_accepted_v3',
                 OLD_KEYS: ['hk_banned_v1'],
                 RULES_REQUIRED: 8,
-                COLD_START_WAIT: 16000,
+                COLD_START_WAIT: 500,
                 WARM_RTT: 1200,
                 POLL_MS: 2500,
                 PROBE_TIMEOUT: 6000,
                 SLOW_HINT_MS: 12000,
                 LOAD_TIMEOUT: 90000,
                 SETTLE_MS: 1500,
-                MIN_SHOW_MS: 1200,
+                MIN_SHOW_MS: 700,
                 CLOCK_WATCH_MS: 15000,
                 WAKE_MS: 1500,
                 ALLOW_EMBEDDING: false
@@ -929,7 +956,11 @@
             const faDigits = s => String(s).replace(/\d/g, d => fmt.format(+d));
             const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-            // تبلیغ توسط اسکریپت یکتانت در همان جایگاه ثابت پایین صفحه مدیریت می‌شود.
+            /* مدیریت ساده‌ی شروع؛ جایگاه یکتانت در جریان عادی صفحه قرار دارد. */
+            const introAds = {
+                showSleepAd() {},
+                startDock() {}
+            };
 
             /* ═══════════════ دروازه محیط (ربات / فریم) ═══════════════ */
             const BOT_RE = /googlebot|bingbot|yandex(?:bot|images)|baiduspider|duckduckbot|slurp|applebot|gptbot|chatgpt|oai-searchbot|claudebot|claude-web|anthropic|perplexity|ccbot|bytespider|amazonbot|facebookexternalhit|twitterbot|linkedinbot|semrush|ahrefs|mj12bot|petalbot|headless|phantomjs|puppeteer|playwright|selenium|lighthouse|\b(?:bot|crawler|spider|scraper)\b|curl\/|wget\/|python|java\//i;
@@ -1481,6 +1512,7 @@
                 countdownTimer = setInterval(updateScene, 1000);
                 startCaptions();
                 startBoil();
+                introAds.showSleepAd();
             }
 
             function leaveClosed() {
@@ -1603,7 +1635,7 @@
                 setBar(0);
                 startProgress();
                 slowTimer = setTimeout(() => {
-                    if (id === flowId && !revealed) { slowShown = true; setStatus('سرور در حال بیدار شدن است؛ کمی صبر کنید…'); }
+                    if (id === flowId && !revealed) { slowShown = true; setStatus('سرور در حال بیدار شدن است؛ کمی صبر کنید…'); introAds.showSleepAd(); }
                 }, CONFIG.SLOW_HINT_MS);
 
                 const t0 = Date.now();
@@ -1722,10 +1754,106 @@
                 document.head.appendChild(font);
             } catch (e) { /* ignore */ }
 
-            // جایگاه تبلیغ ثابت است و با تغییر وضعیت لودینگ یا ورود به بازی جابه‌جا/تازه‌سازی نمی‌شود.
+            // تبلیغ کوچک مدت انتظار: فقط وقتی کاربر هنوز منتظر لودینگ/سرور خواب است (نه در قوانین، خطا، مسدودی یا داخل بازی)
+            introAds.startDock(() =>
+                !revealed && !banned && !loader.hidden &&
+                !loader.classList.contains('is-gate') && !loader.classList.contains('is-error') &&
+                rulesScreen.classList.contains('hidden') && $('blocked').hidden);
 
             safeBoot();
         })();
     </script>
+
+<script>
+(function () {
+    'use strict';
+    var slotId = 'ynpos-21994';
+
+    /* فقط وقتی یکتانت واقعاً یک محتوای تبلیغاتی به جایگاه افزود، آن را نشان بده */
+    function watchAdFill() {
+        var slot = document.getElementById(slotId);
+        if (!slot) return;
+
+        slot.classList.remove('yn-ad-ready');
+
+        function hasCreative() {
+            var nodes = slot.querySelectorAll('iframe, img, video, ins, a');
+            for (var i = 0; i < nodes.length; i++) {
+                var el = nodes[i];
+                if (el.tagName === 'IFRAME') {
+                    var src = el.getAttribute('src') || el.getAttribute('data-src') || '';
+                    if (src && src !== 'about:blank') return true;
+                } else if (el.tagName === 'IMG') {
+                    if ((el.getAttribute('src') || '').trim()) return true;
+                } else if (el.tagName === 'VIDEO' || el.tagName === 'INS' || el.tagName === 'A') {
+                    if (el.getAttribute('src') || el.getAttribute('href') || el.children.length) return true;
+                }
+            }
+            return false;
+        }
+
+        function update() {
+            var filled = hasCreative();
+            slot.classList.toggle('yn-ad-ready', filled);
+            slot.setAttribute('aria-hidden', filled ? 'false' : 'true');
+        }
+
+        update();
+        var observer = new MutationObserver(update);
+        observer.observe(slot, { childList: true, subtree: true, attributes: true,
+            attributeFilter: ['src', 'data-src', 'href'] });
+        window.setTimeout(update, 1200);
+        window.setTimeout(update, 3500);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', watchAdFill, { once: true });
+    } else {
+        watchAdFill();
+    }
+
+    function iranMinutesNow() {
+        try {
+            var parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Tehran',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23'
+            }).formatToParts(new Date());
+            var hour = Number(parts.find(function (p) { return p.type === 'hour'; }).value);
+            var minute = Number(parts.find(function (p) { return p.type === 'minute'; }).value);
+            return hour * 60 + minute;
+        } catch (_) {
+            /* در مرورگرهای فاقد پشتیبانی از timeZone، ساعت دستگاه استفاده می‌شود. */
+            var d = new Date();
+            return d.getHours() * 60 + d.getMinutes();
+        }
+    }
+
+    function updateAdHours() {
+        var now = iranMinutesNow();
+        var morningStart = 9 * 60;
+        var morningEnd = 12 * 60;
+        var eveningStart = 18 * 60;
+        var eveningEnd = 24 * 60;
+        var isOpen = (now >= morningStart && now < morningEnd) ||
+                     (now >= eveningStart && now < eveningEnd);
+
+        document.documentElement.classList.toggle('ad-hours-closed', !isOpen);
+
+        var slot = document.getElementById(slotId);
+        if (slot) {
+            slot.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        }
+    }
+
+    updateAdHours();
+    window.setInterval(updateAdHours, 15000);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) updateAdHours();
+    });
+})();
+</script>
+
 </body>
 </html>
