@@ -7,7 +7,6 @@
     <meta name="color-scheme" content="dark">
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="google" content="notranslate">
-    <meta name="referrer" content="no-referrer">
     <!-- CSP اصلاح شده برای اجازه دادن به اسکریپت‌های یکتانت -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; font-src https: data:; img-src data: https:; connect-src https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
     <title>همکلاسی ها</title>
@@ -502,79 +501,20 @@
             .rule, .tick-box, .segs i, .num, #nightVeil, .tick-box .box path, .btn-main, #rulesAccept { transition: none; }
         }
 
-        /* ───── جایگاه تبلیغات: بدون بستن یا چرخش خودکار ───── */
+        /* تنها جایگاه تبلیغ: بنر ثابت پایین صفحه؛ بدون چرخش، رفرش یا مخفی‌سازی خودکار */
         #introScreen {
-            position: fixed; inset: 0; z-index: 2147482000;
-            display: flex; flex-direction: column; align-items: center;
-            overflow-x: hidden; overflow-y: auto;             /* چیدمان طوری است که اسکرول لازم نمی‌شود؛ این فقط شبکه‌ی اطمینان است تا تبلیغ هیچ‌وقت بریده نشود */
-            transition: opacity 0.5s ease;
-            padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
-            background: var(--bg);
-            color: var(--chalk-soft);
-            /* فقط با کلیک کاربر بسته می‌شود؛ هیچ تایمر CSS برای مخفی‌کردن تبلیغ وجود ندارد. */
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147481000;
+            display: flex; justify-content: center; align-items: flex-end;
+            width: 100%; box-sizing: border-box;
+            padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+            background: transparent; pointer-events: none;
         }
-        #introScreen.gone { display: none; }
-        .intro-wrap { margin: 24px auto; width: min(100%, 900px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-        .intro-label, .intro-sleepmsg, .intro-stage, .intro-foot { grid-column: 1 / -1; }
-        .intro-foot { display: none !important; }
-        .intro-label { text-align: center; font-size: 0.85rem; font-weight: 700; opacity: 0.8; }
-        /* همه‌ی جایگاه‌ها یک قاب یکدست دارند: هم‌عرض، گوشه‌گرد، بدون بیرون‌زدگی */
-        .intro-slot {
-            width: 100%; min-width: 0; box-sizing: border-box; padding: 8px;
-            display: flex; align-items: center; justify-content: center;
-            background: #fff; border-radius: 14px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-        }
-        /* همه‌ی جایگاه‌ها در جریان عادی صفحه قابل مشاهده‌اند؛ هیچ چرخش/پنهان‌سازی خودکاری انجام نمی‌شود. */
-        .intro-stage { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-        .intro-stage > .intro-slot { opacity: 1 !important; pointer-events: auto !important; }
-        #introScreen.is-leaving { opacity: 1; pointer-events: auto; }
-        #introScreen.is-sleep .intro-slot.sleep-off { display: none; }
-        .intro-slot.is-display { min-height: 250px; }   /* اندازه‌ی رایج بنر ۳۰۰×۲۵۰ */
-        .intro-slot.is-card { min-height: 130px; }
-        .intro-slot.is-native { min-height: 90px; }
-        /* جایگاهی که تبلیغی برایش نیامد جمع می‌شود تا روی «در حال بارگذاری» نماند (اگر بعداً پر شود دوباره باز می‌شود).
-           عمداً ۱ پیکسل می‌ماند (نه display:none و نه visibility:hidden) تا یکتانت هنوز بتواند آن را ببیند و پر کند */
-        .intro-slot.is-empty { min-height: 0; height: 1px; padding: 0; margin-top: -10px; box-shadow: none; background: transparent; }
-        #pos-article-display-124669,
-        #pos-article-display-124698,
-        #pos-article-display-124711,
-        .yn-bnr,
-        #pos-article-display-card-124696 { width: 100%; max-width: 100%; display: block; }
-        #pos-article-display-124669,
-        #pos-article-display-124698,
-        #pos-article-display-124711,
-        .yn-bnr { text-align: center; }
-        #pos-article-text-124670,
-        #pos-article-text-124704 { width: 100%; max-width: 100%; }
-        #pos-article-display-124669:empty::before,
-        #pos-article-display-124698:empty::before,
-        #pos-article-display-124711:empty::before,
-        .yn-bnr:empty::before,
-        #pos-article-display-card-124696:empty::before,
-        #pos-article-text-124670:empty::before,
-        #pos-article-text-124704:empty::before { content: 'در حال بارگذاری…'; display: block; text-align: center; color: #6b7a72; font-size: 0.9rem; }
-        .intro-slot iframe, .intro-slot img { max-width: 100%; }
-        /* حالت «سرور خواب است»: فقط جایگاه ویژه‌ی خودش و یک پیام کوتاه دیده می‌شود */
-        .intro-sleepmsg { display: none; text-align: center; font-size: 0.9rem; opacity: 0.9; }
-        #introScreen.is-sleep .intro-sleepmsg { display: block; }
-        #introScreen.is-sleep .intro-slot:not(.is-sleep-slot) { display: none; }
-        /* حالت کوچک مدت انتظار: یک قاب کم‌ارتفاع پایین صفحه، هر بار فقط یک تبلیغ، با دکمه‌ی بستن */
-        #introScreen.is-dock { inset: auto 0 0 0; height: auto; display: block; overflow: visible; background: transparent; pointer-events: none; z-index: 2147481000;
-            padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
-        #introScreen.is-dock .intro-wrap { margin: 0 auto; display: block; width: min(100%, 360px); position: relative; pointer-events: auto; }
-        #introScreen.is-dock .intro-label,
-        #introScreen.is-dock .intro-sleepmsg,
-        #introScreen.is-dock .intro-foot { display: none; }
-        #introScreen.is-dock .intro-slot { display: none; min-height: 0; max-height: none; opacity: 1; pointer-events: auto; }
-        #introScreen.is-dock .intro-slot.is-dock-active { display: flex; }
-        .intro-close { display: block; position: sticky; top: 8px; margin-right: auto; z-index: 2; width: 38px; height: 38px; padding: 0;
-            border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 17px; line-height: 26px; cursor: pointer; }
-        .intro-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.85rem; }
-        .intro-track { width: 100%; height: 4px; border-radius: 4px; background: rgba(241, 238, 226, 0.15); overflow: hidden; }
-        .intro-bar { height: 100%; width: 100%; background: var(--chalk-soft); transform-origin: right; transform: scaleX(0); }
-        #introScreen.is-counting .intro-bar { animation: intro-bar var(--intro-s, 5s) linear forwards; }
-        @keyframes intro-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .intro-wrap { width: min(320px, 100%); min-width: 0; margin: 0 auto; padding: 0; display: block; background: transparent; pointer-events: auto; }
+        .intro-stage, .intro-slot { display: block; width: 100%; min-width: 0; margin: 0; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+        .intro-slot:not(.is-on) { display: none !important; }
+        .intro-slot.is-display { min-height: 50px; }
+        .intro-slot iframe, .intro-slot img { display: block; max-width: 100% !important; margin-inline: auto; }
+        .yn-bnr { display: block; width: 100%; max-width: 320px; min-height: 50px; margin: 0 auto; text-align: center; }
     </style>
     <noscript><style>#loader { display: none; }</style></noscript>
 </head>
@@ -609,48 +549,13 @@
         </defs>
     </svg>
 
-    <!-- جایگاه‌های تبلیغ؛ نمایش و بستن خودکار انجام نمی‌شود. -->
+    <!-- تنها جایگاه بنری؛ در پایین صفحه و در تمام مراحل بازی ثابت می‌ماند -->
     <div id="introScreen">
         <div class="intro-wrap">
-            <button type="button" class="intro-close" aria-label="بستن تبلیغ‌ها و ادامه بازی" title="بستن تبلیغ‌ها و ادامه بازی">×</button>
-            <div class="intro-label">تبلیغات</div>
-            <div class="intro-sleepmsg">تا بیدار شدن سرور، این تبلیغ‌ها را ببین</div>
-            <!-- جایگاه‌های بنری؛ فقط محتوای واقعاً بارگذاری‌شده نمایش داده می‌شود. -->
             <div class="intro-stage is-big">
                 <div class="intro-slot is-display is-on">
-                    <div id="pos-article-display-124669"></div>
-                </div>
-                <div class="intro-slot is-display">
-                    <div id="pos-article-display-124698"></div>
-                </div>
-                <div class="intro-slot is-display is-sleep-slot">
-                    <div id="pos-article-display-124711"></div>
-                </div>
-                <div class="intro-slot is-display">
                     <div class="yn-bnr" id="ynpos-21994"></div>
                 </div>
-                <div class="intro-slot is-display">
-                    <div class="yn-bnr" id="ynpos-21996"></div>
-                </div>
-                <div class="intro-slot is-display">
-                    <div class="yn-bnr" id="ynpos-21997"></div>
-                </div>
-            </div>
-            <!-- جایگاه‌های متنی و کارت؛ بدون چرخش یا نمایش مجدد خودکار. -->
-            <div class="intro-stage is-small">
-                <div class="intro-slot is-native is-sleep-slot is-on">
-                    <div id="pos-article-text-124704"></div>
-                </div>
-                <div class="intro-slot is-native">
-                    <div id="pos-article-text-124670"></div>
-                </div>
-                <div class="intro-slot is-card">
-                    <div id="pos-article-display-card-124696"></div>
-                </div>
-            </div>
-            <div class="intro-foot">
-                <div class="intro-track"><div class="intro-bar"></div></div>
-                <div id="introHint">در حال بارگذاری تبلیغ…</div>
             </div>
         </div>
     </div>
@@ -881,7 +786,7 @@
                         <p class="gist"><mark>سرور فقط در ساعت‌های مشخص باز است و بازی ممکن است تغییر کند.</mark></p>
                     </div>
                 </div>
-                <p class="detail">سرور بازی فقط در این ساعت‌ها باز است: <strong id="rule7Hours">۰۹:۰۰ تا ۱۲:۰۰ و ۱۸:۰۰ تا ۰۰:۰۰</strong> (به وقت ایران). در بقیه‌ی ساعت‌ها سرور بسته می‌شود و اگر وسط بازی ساعت مجاز تمام شود، بازی قطع می‌شود. بازی ممکن است هر زمان به‌روزرسانی، تغییر، تعلیق یا متوقف شود و سازنده تعهدی به حفظ دائمی محتوا ندارد. استفاده از بازی به صلاحدید خودتان است و مسئولیت انتخاب‌ها و زمانی که صرف می‌کنید با خودتان است.</p>
+                <p class="detail">سرور بازی فقط در این ساعت‌ها باز است: <strong id="rule7Hours">۰۹:۰۰ تا ۱۱:۰۰ و ۱۸:۰۰ تا ۲۳:۰۰</strong> (به وقت ایران). در بقیه‌ی ساعت‌ها سرور بسته می‌شود و اگر وسط بازی ساعت مجاز تمام شود، بازی قطع می‌شود. بازی ممکن است هر زمان به‌روزرسانی، تغییر، تعلیق یا متوقف شود و سازنده تعهدی به حفظ دائمی محتوا ندارد. استفاده از بازی به صلاحدید خودتان است و مسئولیت انتخاب‌ها و زمانی که صرف می‌کنید با خودتان است.</p>
                 <label class="tick-box"><input type="checkbox" data-req="7"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8 L9.6 18 L19.8 5.6"/></svg></span><span class="txt">خواندم و می‌پذیرم</span></label>
             </article>
 
@@ -959,8 +864,8 @@
         </div>
     </noscript>
 
-    <iframe id="gameFrame" src="about:blank" title="همکلاسی ها" referrerpolicy="no-referrer"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-orientation-lock allow-presentation allow-storage-access-by-user-activation"
+    <iframe id="gameFrame" src="about:blank" title="همکلاسی ها"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-popups allow-popups-to-escape-sandbox allow-orientation-lock allow-presentation allow-storage-access-by-user-activation"
             allow="autoplay; fullscreen; microphone; clipboard-write; encrypted-media"></iframe>
 
     <script>
@@ -971,31 +876,31 @@
             const CONFIG = Object.freeze({
                 // آدرس سرور بازی (لینک کوتاه). اگر آدرس دیگری هم داری اضافه کن؛ اولین آدرسی که جواب بدهد انتخاب می‌شود.
                 GAME_URLS: ['https://hamkelasi.gerdoo.app/'],
-                // true: قبل از باز کردن بازی، سرور با یک درخواست سبک بررسی می‌شود. اگر لینک کوتاه با درخواست‌های تکراری مشکل داشت false کن.
+                // بررسی جداگانه‌ی سرور غیرفعال است؛ بعضی مرورگرها درخواست no-cors را معطل نگه می‌دارند و لودر روی ۹۲٪ می‌ماند. خود iframe مستقیماً بارگذاری می‌شود و مهلت LOAD_TIMEOUT خطا را مدیریت می‌کند.
                 PROBE: false,
                 // اختیاری: آدرسی که در ساعت غیرمجاز یک درخواست «خوابیدن» به آن فرستاده می‌شود (خالی = غیرفعال).
                 // سمت سرور حتماً باید خودش ساعت را بررسی کند؛ این درخواست رمز ندارد و هر کسی می‌تواند آن را بفرستد.
                 SLEEP_REQUEST_URL: '',
                 TIMEZONE: 'Asia/Tehran',
-                SCHEDULE: [['09:00', '12:00'], ['18:00', '00:00']],   // ساعت‌های مجاز به وقت ایران
+                SCHEDULE: [['09:00', '11:00'], ['18:00', '23:00']],   // ساعت‌های مجاز به وقت ایران
                 // بن IPهای مشکوک (بدون ذخیره‌ی چیزی؛ اگر سرویس‌ها جواب ندهند، کاربر بلاک نمی‌شود)
                 IP_CHECK: true,
                 IP_BLOCK: Object.freeze({ vpn: true, proxy: true, tor: true, hosting: true }),
                 IP_MAX_RISK: 80,
                 IP_CHECK_TIMEOUT: 5000,
-                IP_WAIT_MS: 700,
+                IP_WAIT_MS: 2500,
                 RULES_VERSION: 3,
                 RULES_KEY: 'hk_rules_accepted_v3',
                 OLD_KEYS: ['hk_banned_v1'],
                 RULES_REQUIRED: 8,
-                COLD_START_WAIT: 3000,
+                COLD_START_WAIT: 16000,
                 WARM_RTT: 1200,
                 POLL_MS: 2500,
                 PROBE_TIMEOUT: 6000,
                 SLOW_HINT_MS: 12000,
                 LOAD_TIMEOUT: 90000,
-                SETTLE_MS: 500,
-                MIN_SHOW_MS: 0,
+                SETTLE_MS: 1500,
+                MIN_SHOW_MS: 1200,
                 CLOCK_WATCH_MS: 15000,
                 WAKE_MS: 1500,
                 ALLOW_EMBEDDING: false
@@ -1024,57 +929,7 @@
             const faDigits = s => String(s).replace(/\d/g, d => fmt.format(+d));
             const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-            /* ═══════════════ تبلیغات: بدون چرخش، شمارش یا بسته‌شدن خودکار ═══════════════ */
-            const introAds = (function () {
-                const screenEl = $('introScreen');
-                if (!screenEl) return { showSleepAd() {}, startDock() {} };
-                const slots = Array.from(screenEl.querySelectorAll('.intro-slot'));
-                const closeBtn = screenEl.querySelector('.intro-close');
-                const isFilled = sl => {
-                    const inner = sl && sl.firstElementChild;
-                    return !!(inner && (inner.children.length || inner.textContent.trim()));
-                };
-                const wrapEl = screenEl.querySelector('.intro-wrap');
-                const syncWrap = () => {
-                    if (wrapEl) wrapEl.classList.toggle('has-empty', slots.some(sl => sl.classList.contains('is-empty')));
-                };
-                // جایگاه‌های واقعاً خالی جمع می‌شوند؛ جایگاه دارای تبلیغ هرگز با تایمر مخفی نمی‌شود.
-                slots.forEach(sl => {
-                    const inner = sl.firstElementChild;
-                    if (inner && window.MutationObserver) {
-                        new MutationObserver(() => {
-                            if (isFilled(sl)) sl.classList.remove('is-empty');
-                            syncWrap();
-                        }).observe(inner, { childList: true, subtree: true, characterData: true });
-                    }
-                });
-                setTimeout(() => {
-                    slots.forEach(sl => { if (!isFilled(sl)) sl.classList.add('is-empty'); });
-                    syncWrap();
-                }, 6000);
-                if (closeBtn) closeBtn.addEventListener('click', () => {
-                    // تنها مسیر بستن این قاب، اقدام مستقیم کاربر است.
-                    screenEl.classList.add('gone');
-                    screenEl.setAttribute('aria-hidden', 'true');
-                });
-                // اگر هیچ تبلیغی بارگذاری نشد، پس از مهلت انتظار فقط قاب خالی کنار می‌رود.
-                // به محض وجود محتوای تبلیغ، این مهلت دیگر آن را نمی‌بندد.
-                let hadAd = slots.some(isFilled);
-                slots.forEach(sl => {
-                    const inner = sl.firstElementChild;
-                    if (inner && window.MutationObserver) new MutationObserver(() => {
-                        if (isFilled(sl)) hadAd = true;
-                    }).observe(inner, { childList: true, subtree: true, characterData: true });
-                });
-                setTimeout(() => {
-                    if (!hadAd && !slots.some(isFilled)) {
-                        screenEl.classList.add('gone');
-                        screenEl.setAttribute('aria-hidden', 'true');
-                    }
-                }, 12000);
-                // تبلیغ خواب/داک جداگانه نشان داده نمی‌شود؛ از نمایش تکراری و ثبت impression اضافی جلوگیری می‌شود.
-                return { showSleepAd() {}, startDock() {} };
-            })();
+            // تبلیغ توسط اسکریپت یکتانت در همان جایگاه ثابت پایین صفحه مدیریت می‌شود.
 
             /* ═══════════════ دروازه محیط (ربات / فریم) ═══════════════ */
             const BOT_RE = /googlebot|bingbot|yandex(?:bot|images)|baiduspider|duckduckbot|slurp|applebot|gptbot|chatgpt|oai-searchbot|claudebot|claude-web|anthropic|perplexity|ccbot|bytespider|amazonbot|facebookexternalhit|twitterbot|linkedinbot|semrush|ahrefs|mj12bot|petalbot|headless|phantomjs|puppeteer|playwright|selenium|lighthouse|\b(?:bot|crawler|spider|scraper)\b|curl\/|wget\/|python|java\//i;
@@ -1355,7 +1210,7 @@
                 bar.style.transition = 'none';
                 function tick(now) {
                     if (id !== progToken) return;
-                    const t = Math.min(Math.max((now - t0) / Math.max(1, CONFIG.COLD_START_WAIT), 0), 1);
+                    const t = Math.min(Math.max((now - t0) / CONFIG.COLD_START_WAIT, 0), 1);
                     const p = Math.sin(t * Math.PI / 2) * cap;
                     setBar(p);
                     if (!slowShown) {
@@ -1626,7 +1481,6 @@
                 countdownTimer = setInterval(updateScene, 1000);
                 startCaptions();
                 startBoil();
-                introAds.showSleepAd();
             }
 
             function leaveClosed() {
@@ -1689,13 +1543,6 @@
             }
 
             function enterGame(base) {
-                let safeBase;
-                try {
-                    const u = new URL(base);
-                    if (u.protocol !== 'https:' || u.hostname !== 'hamkelasi.gerdoo.app') throw new Error('آدرس بازی مجاز نیست');
-                    safeBase = u.href;
-                } catch (e) { showError(); return; }
-                base = safeBase;
                 entered = true;
                 awaitingLoad = true;
                 activeBase = base;
@@ -1732,8 +1579,7 @@
             window.addEventListener('message', e => {
                 if (!frame.contentWindow || e.source !== frame.contentWindow) return;
                 const d = e.data;
-                if (typeof d !== 'string' && (!d || typeof d !== 'object' || Array.isArray(d))) return;
-                const type = (typeof d === 'string') ? d : d.type;
+                const type = (d && typeof d === 'object') ? d.type : d;
                 if (type === 'game-ready') {
                     if (entered) { clearTimeout(settleTimer); reveal(); }
                 } else if (type === 'blackout' && d && typeof d === 'object') {
@@ -1757,7 +1603,7 @@
                 setBar(0);
                 startProgress();
                 slowTimer = setTimeout(() => {
-                    if (id === flowId && !revealed) { slowShown = true; setStatus('سرور در حال بیدار شدن است؛ کمی صبر کنید…'); introAds.showSleepAd(); }
+                    if (id === flowId && !revealed) { slowShown = true; setStatus('سرور در حال بیدار شدن است؛ کمی صبر کنید…'); }
                 }, CONFIG.SLOW_HINT_MS);
 
                 const t0 = Date.now();
@@ -1876,11 +1722,7 @@
                 document.head.appendChild(font);
             } catch (e) { /* ignore */ }
 
-            // تبلیغ کوچک مدت انتظار: فقط وقتی کاربر هنوز منتظر لودینگ/سرور خواب است (نه در قوانین، خطا، مسدودی یا داخل بازی)
-            introAds.startDock(() =>
-                !revealed && !banned && !loader.hidden &&
-                !loader.classList.contains('is-gate') && !loader.classList.contains('is-error') &&
-                rulesScreen.classList.contains('hidden') && $('blocked').hidden);
+            // جایگاه تبلیغ ثابت است و با تغییر وضعیت لودینگ یا ورود به بازی جابه‌جا/تازه‌سازی نمی‌شود.
 
             safeBoot();
         })();
